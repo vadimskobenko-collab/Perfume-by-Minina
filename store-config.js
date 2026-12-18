@@ -9,7 +9,8 @@ window.MININA_STORE = {
   // Контакты Минниной витрины — заполним отдельно.
   address: '',
   addressUrl: '',
-  orderTelegramUsername: '',
+  botUsername: 'by_Minina_bot', // Telegram-бот, который запускает Mini App
+  orderTelegramUsername: 'mr11_mr', // Получатель заказов, без символа @
 
   // Общая база GAGARIN PARFUM + PERFUME BY MININA.
   supabaseUrl: 'https://lsfvqgbcgykyyrdbgdtn.supabase.co',
