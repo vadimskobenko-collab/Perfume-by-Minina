@@ -1,19 +1,20 @@
-// Публичные настройки магазина Perfume by Minina.
-// Этот файл виден посетителям сайта. Не добавляйте сюда пароль, service_role или secret key.
+// Публичные настройки Perfume by Minina.
+// Каталог и фотографии используют ту же базу Supabase, что и GAGARIN PARFUM.
+// Никогда не добавляйте сюда пароль, Supabase Secret key или service_role key.
 window.MININA_STORE = {
   displayName: 'Perfume by Minina',
   brandName: 'PERFUME BY MININA',
   heroKicker: 'MININA · COLLECTION',
 
-  // Заполнить после получения данных магазина.
+  // Контакты Минниной витрины — заполним отдельно.
   address: '',
   addressUrl: '',
-  orderTelegramUsername: '', // username чата/аккаунта для заказов, без символа @
+  orderTelegramUsername: '',
 
-  // Supabase отдельного магазина Minina — НЕ используйте проект Gagarin Parfum.
-  supabaseUrl: '',
-  supabasePublishableKey: '', // только Publishable/anon key, НЕ secret/service_role
-  adminUserId: '', // UUID пользователя, созданного в Supabase Authentication
+  // Общая база GAGARIN PARFUM + PERFUME BY MININA.
+  supabaseUrl: 'https://lsfvqgbcgykyyrdbgdtn.supabase.co',
+  supabasePublishableKey: 'sb_publishable_S5pCoXPFy-du30YsyJljHA_AnrGP1cO',
+  adminUserId: '790e859f-04ee-414c-8743-f32fa3c7f532',
 
   storageBucket: 'product-images'
 };
