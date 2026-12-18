@@ -35,3 +35,10 @@
 - Не запускайте SQL со схемой отдельной базы: она не нужна, таблицы и bucket уже общие.
 - Не публикуйте Supabase Secret/service_role key или пароль.
 - Публичные настройки в `store-config.js` содержат только URL, Publishable key и ID администратора; доступ к изменению данных ограничивается RLS-политиками общей базы.
+
+
+## Telegram Minina
+
+- Бот Mini App: [@by_Minina_bot](https://t.me/by_Minina_bot)
+- Получатель заказов: [@mr11_mr](https://t.me/mr11_mr)
+- URL Mini App для установки в меню бота: https://vadimskobenko-collab.github.io/Perfume-by-Minina/
