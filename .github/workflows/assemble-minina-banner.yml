@@ -18,7 +18,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p assets
-          cat banner-source/minina-banner-{01..17}.txt | tr -d '\\r\\n ' | base64 --decode > assets/minina-banner.webp
+          cat banner-source/minina-banner-{01..17}.txt | base64 --decode > assets/minina-banner.webp
           file assets/minina-banner.webp
           test "$(sha256sum assets/minina-banner.webp | cut -d' ' -f1)" = "2f282afd1f2fa5b39db92d524991c9395b23d7444e939970e53c086acf8dddbd"
       - name: Commit banner asset
