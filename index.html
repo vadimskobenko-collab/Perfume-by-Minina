@@ -37,7 +37,9 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
 .qty-line{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.qty-label{font-size:10px;color:var(--muted)}.qty-control{display:flex;align-items:center;gap:16px}.qty-control button{width:31px;height:31px;border:1px solid var(--line);background:#f8f6f2;border-radius:50%;font-size:16px}.qty-control strong{font-size:14px;min-width:36px;text-align:center}
 .modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px}.modal-price{font-size:19px;font-weight:800}.modal-price small{font-size:9px;font-weight:600;color:var(--muted)}
 .add-modal{background:#1d1b18;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:10px;font-weight:800}
- .store-footer{width:min(1120px,100%);margin:0 auto;padding:24px 20px 34px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
+ .store-banner-wrap{width:min(1120px,100%);margin:0 auto 16px;padding:0}
+.store-banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
+.store-footer{width:min(1120px,100%);margin:0 auto;padding:24px 20px 34px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
 .store-footer-name{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ink);margin-bottom:7px}
 .store-footer a{color:var(--gold-dark);text-decoration:none;font-weight:700}
 .store-footer-note{font-size:9px;color:#999188;margin-top:8px}
@@ -48,8 +50,9 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
 </head>
 <body>
 <div class="app">
-<header class="top"><div class="brand"><div class="brand-wordmark" id="storeBrandName">PERFUME BY MININA<small>ТВОЙ МИР АРОМАТОВ</small></div></div><div class="top-note">Найди свой аромат</div></header>
-<section class="hero"><div class="hero-kicker" id="storeHeroKicker">MININA · COLLECTION</div><h1>Аромат — это<br>часть твоей истории.</h1><p>Выбирай звучание, знакомься с ароматами и собирай свою коллекцию.</p></section>
+<header class="store-banner-wrap">
+  <img class="store-banner" src="./assets/minina-banner.webp" alt="by MININA PERFUME">
+</header>
 <section class="controls"><div class="search-wrap"><span>⌕</span><input id="search" class="search" type="search" placeholder="Поиск по названию аромата…" autocomplete="off"></div><div class="categories" id="categories"><button class="cat active">Все</button></div></section>
 <div class="section-head"><div class="section-title">Коллекция</div><div class="section-count" id="count"></div></div>
 <main class="catalog" id="catalog"><div class="state"><div class="spinner"></div>Загружаем ароматы…</div></main>
@@ -79,10 +82,7 @@ const $=id=>document.getElementById(id);
 let products=[],activeCategory='Все',cart={},current=null,photos=[],slide=0,selectedQty=5;
 function setupStorefront(){
   document.title=STORE_NAME+' — Каталог ароматов';
-  const brand=STORE.brandName||'PERFUME BY MININA';
-  $('storeBrandName').childNodes[0].textContent=brand;
   $('footerBrand').textContent=STORE_NAME;
-  $('storeHeroKicker').textContent=STORE.heroKicker||brand+' · COLLECTION';
   const address=String(STORE.address||'').trim();
   if(address){$('storeAddress').textContent=address;$('storeAddressRow').hidden=false}
   const mapUrl=String(STORE.addressUrl||'').trim();
