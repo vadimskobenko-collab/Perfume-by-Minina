@@ -56,7 +56,8 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
 <footer class="store-footer">
   <div class="store-footer-name" id="footerBrand">PERFUME BY MININA</div>
   <div id="storeAddressRow" hidden>Адрес: <span id="storeAddress"></span> <a id="storeMapLink" target="_blank" rel="noopener" hidden>На карте</a></div>
-  <div id="storeTelegramRow" hidden>Заказы и вопросы: <a id="storeTelegramLink" target="_blank" rel="noopener"></a></div>
+  <div id="storeBotRow" hidden>Telegram-бот: <a id="storeBotLink" target="_blank" rel="noopener"></a></div>
+  <div id="storeTelegramRow" hidden>Заказы: <a id="storeTelegramLink" target="_blank" rel="noopener"></a></div>
   <div class="store-footer-note">Каталог ароматов</div>
 </footer>
 </div>
@@ -86,6 +87,12 @@ function setupStorefront(){
   if(address){$('storeAddress').textContent=address;$('storeAddressRow').hidden=false}
   const mapUrl=String(STORE.addressUrl||'').trim();
   if(mapUrl){$('storeMapLink').href=mapUrl;$('storeMapLink').hidden=false}
+  const botUsername=String(STORE.botUsername||'').trim().replace(/^@/,'');
+  if(botUsername){
+    $('storeBotLink').href='https://t.me/'+botUsername;
+    $('storeBotLink').textContent='@'+botUsername;
+    $('storeBotRow').hidden=false;
+  }
   if(ORDER_CHAT){
     $('storeTelegramLink').href='https://t.me/'+ORDER_CHAT;
     $('storeTelegramLink').textContent='@'+ORDER_CHAT;
