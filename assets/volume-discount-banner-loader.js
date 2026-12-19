@@ -17,7 +17,7 @@
       const parts = await Promise.all(
         Array.from({ length: definition.count }, (_, index) =>
           fetch(
-            new URL(definition.prefix + ".part" + (index + 1) + "?v=4", base),
+            new URL(definition.prefix + ".part" + (index + 1) + "?v=5", base),
             { cache: "no-cache" }
           ).then((response) => {
             if (!response.ok) {
