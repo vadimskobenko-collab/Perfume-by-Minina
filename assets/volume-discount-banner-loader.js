@@ -4,7 +4,9 @@
   const base = new URL(".", script.src);
   const files = [
     "volume-discount-banner.webp.part1",
-    "volume-discount-banner.webp.part2"
+    "volume-discount-banner.webp.part2",
+    "volume-discount-banner.webp.part3",
+    "volume-discount-banner.webp.part4"
   ];
   Promise.all(files.map(async (name) => {
     const response = await fetch(new URL(name, base), { cache: "no-cache" });
