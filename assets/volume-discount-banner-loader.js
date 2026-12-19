@@ -4,30 +4,33 @@
   const base = new URL(".", script.src);
 
   const banners = [
-    { id: "volumePromoImage", prefix: "minina-volume-discount.webp", count: 4 },
+    { id: "volumePromoImage", file: "minina-volume-discount.svg", version: "1" },
     { id: "volumeDeliveryImage", prefix: "minina-free-delivery.webp", count: 4 }
   ];
 
   async function loadBanner(definition) {
     const image = document.getElementById(definition.id);
     if (!image) return;
-
     try {
-      // The .part files are binary slices of a WebP image, not Base64 text.
+      if (definition.file) {
+        image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+        image.addEventListener("error", () => console.error("Could not load banner:", definition.file), { once: true });
+        image.src = new URL(definition.file + "?v=" + definition.version, base).href;
+        if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
+        return;
+      }
+
       const parts = await Promise.all(
         Array.from({ length: definition.count }, (_, index) =>
           fetch(
-            new URL(definition.prefix + ".part" + (index + 1) + "?v=5", base),
+            new URL(definition.prefix + ".part" + (index + 1) + "?v=6", base),
             { cache: "no-cache" }
           ).then((response) => {
-            if (!response.ok) {
-              throw new Error("Banner image segment failed: " + definition.prefix + ".part" + (index + 1));
-            }
+            if (!response.ok) throw new Error("Banner segment failed: " + definition.prefix + ".part" + (index + 1));
             return response.arrayBuffer();
           })
         )
       );
-
       const total = parts.reduce((sum, part) => sum + part.byteLength, 0);
       const bytes = new Uint8Array(total);
       let offset = 0;
@@ -35,30 +38,27 @@
         bytes.set(new Uint8Array(part), offset);
         offset += part.byteLength;
       }
-
-      // Fail clearly rather than assigning corrupted data to the image.
-      const isWebP =
+      const signature =
         bytes.length >= 12 &&
         bytes[0] === 0x52 && bytes[1] === 0x49 &&
         bytes[2] === 0x46 && bytes[3] === 0x46 &&
         bytes[8] === 0x57 && bytes[9] === 0x45 &&
         bytes[10] === 0x42 && bytes[11] === 0x50;
-      if (!isWebP) throw new Error("Reassembled banner is not a valid WebP: " + definition.prefix);
+      if (!signature) throw new Error("Reassembled banner is not a valid WebP");
+      const expectedLength = new DataView(bytes.buffer).getUint32(4, true) + 8;
+      if (expectedLength !== bytes.length) throw new Error("Incomplete WebP banner data");
 
-      const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
-      image.addEventListener("load", () => {
-        image.classList.add("is-loaded");
-        syncCarouselRatio();
-      }, { once: true });
-      image.addEventListener("error", () => {
-        console.error("Browser could not render banner:", definition.prefix);
-      }, { once: true });
-      image.src = imageUrl;
+      const url = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
+      image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+      image.addEventListener("error", () => console.error("Browser could not render banner:", definition.prefix), { once: true });
+      image.src = url;
       if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
     } catch (error) {
-      console.error("Could not load banner:", definition.prefix, error);
+      console.error("Could not load banner:", definition.id, error);
     }
   }
+
+  banners.forEach(loadBanner);
 
   const track = document.getElementById("volumeCarouselTrack");
   const dots = Array.from(document.querySelectorAll(".volume-carousel-dot"));
@@ -68,23 +68,6 @@
   let active = 0;
   let timer = null;
   let touchStartX = 0;
-  const syncCarouselRatio = (index = active) => {
-    const slide = track.children[index];
-    const image = slide && slide.querySelector("img");
-    if (!image) {
-      carousel.style.aspectRatio = "3 / 1";
-      return;
-    }
-    const applyRatio = () => {
-      if (index !== active || !image.naturalWidth || !image.naturalHeight) return;
-      carousel.style.aspectRatio = image.naturalWidth + " / " + image.naturalHeight;
-    };
-    if (image.complete) applyRatio();
-    else image.addEventListener("load", applyRatio, { once: true });
-  };
-
-  banners.forEach(loadBanner);
-
   const show = (index) => {
     active = (index + dots.length) % dots.length;
     track.style.transform = "translate3d(-" + (active * 100) + "%,0,0)";
@@ -93,7 +76,6 @@
       if (i === active) dot.setAttribute("aria-current", "true");
       else dot.removeAttribute("aria-current");
     });
-    syncCarouselRatio(active);
   };
   const restart = () => {
     if (timer) clearInterval(timer);

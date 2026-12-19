@@ -59,10 +59,10 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
  .store-banner-wrap{width:min(1120px,100%);margin:0 auto 16px;padding:0}
 .store-banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
 .volume-promo-wrap{width:min(1120px,100%);margin:-7px auto 16px;padding:0}
-.volume-carousel{position:relative;width:100%;overflow:hidden;aspect-ratio:3/1;background:transparent}
+.volume-carousel{position:relative;width:100%;overflow:hidden;aspect-ratio:1024/427;background:#211915}
 .volume-carousel-track{position:absolute;inset:0;display:flex;transition:transform .65s cubic-bezier(.22,.7,.25,1);will-change:transform}
 .volume-carousel-slide{flex:0 0 100%;width:100%;height:100%;position:relative;background:#1c1a17;overflow:hidden}
-.volume-carousel-slide img{display:block;width:100%;height:100%;object-fit:contain;visibility:hidden;background:transparent}
+.volume-carousel-slide img{display:block;width:100%;height:100%;object-fit:cover;visibility:hidden;background:#211915}
 
 .volume-carousel-slide img.is-loaded{visibility:visible}
 .volume-carousel-dots{display:flex;justify-content:center;align-items:center;gap:8px;padding:9px 0 0}
@@ -472,5 +472,5 @@ setupStorefront();
 load();
 })();
 </script>
-<script src="./assets/volume-discount-banner-loader.js?v=15" defer></script>
+<script src="./assets/volume-discount-banner-loader.js?v=16" defer></script>
 </body></html>
