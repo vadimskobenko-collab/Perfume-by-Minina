@@ -4,17 +4,38 @@
   const base = new URL(".", script.src);
 
   const banners = [
-    { id: "volumePromoImage", file: "minina-volume-discount.webp", version: "1" },
-    { id: "volumeDeliveryImage", file: "minina-free-delivery.webp", version: "1" }
+    { id: "volumePromoImage", prefix: "minina-volume-discount.webp", count: 4 },
+    { id: "volumeDeliveryImage", prefix: "minina-free-delivery.webp", count: 4 }
   ];
 
-  banners.forEach(({ id, file, version }) => {
-    const image = document.getElementById(id);
+  async function loadBanner(definition) {
+    const image = document.getElementById(definition.id);
     if (!image) return;
+    const parts = await Promise.all(
+      Array.from({ length: definition.count }, (_, index) =>
+        fetch(new URL(definition.prefix + ".part" + (index + 1) + "?v=2", base), { cache: "no-cache" })
+          .then((response) => {
+            if (!response.ok) throw new Error("Banner image segment failed: " + definition.prefix + ".part" + (index + 1));
+            return response.arrayBuffer();
+          })
+      )
+    );
+    const total = parts.reduce((sum, part) => sum + part.byteLength, 0);
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const part of parts) {
+      bytes.set(new Uint8Array(part), offset);
+      offset += part.byteLength;
+    }
+    const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
     image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
-    image.src = new URL(file + "?v=" + version, base).href;
+    image.src = imageUrl;
     if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
-  });
+  }
+
+  Promise.all(banners.map((banner) =>
+    loadBanner(banner).catch((error) => console.error("Could not load banner:", banner.prefix, error))
+  ));
 
   const track = document.getElementById("volumeCarouselTrack");
   const dots = Array.from(document.querySelectorAll(".volume-carousel-dot"));
