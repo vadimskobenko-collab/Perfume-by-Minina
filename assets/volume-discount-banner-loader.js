@@ -4,29 +4,61 @@
   const base = new URL(".", script.src);
 
   const banners = [
-    { id: "volumePromoImage", file: "minina-volume-discount.svg", version: "1" },
+    { id: "volumePromoImage", encodedPrefix: "minina-generated-banner.webp.b64", count: 6 },
     { id: "volumeDeliveryImage", prefix: "minina-free-delivery.webp", count: 4 }
   ];
+
+  function setImage(image, bytes, type) {
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+    image.addEventListener("error", () => console.error("Browser could not render carousel banner"), { once: true });
+    image.src = url;
+    if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
+  }
 
   async function loadBanner(definition) {
     const image = document.getElementById(definition.id);
     if (!image) return;
+
     try {
-      if (definition.file) {
-        image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
-        image.addEventListener("error", () => console.error("Could not load banner:", definition.file), { once: true });
-        image.src = new URL(definition.file + "?v=" + definition.version, base).href;
-        if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
+      if (definition.encodedPrefix) {
+        const parts = await Promise.all(
+          Array.from({ length: definition.count }, (_, index) =>
+            fetch(
+              new URL(definition.encodedPrefix + ".part" + (index + 1) + "?v=1", base),
+              { cache: "no-cache" }
+            ).then((response) => {
+              if (!response.ok) throw new Error("Banner Base64 part failed: " + (index + 1));
+              return response.text();
+            })
+          )
+        );
+        const encoded = parts.join("").replace(/\\s/g, "");
+        const binary = atob(encoded);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+        const isWebP =
+          bytes.length >= 12 &&
+          bytes[0] === 0x52 && bytes[1] === 0x49 &&
+          bytes[2] === 0x46 && bytes[3] === 0x46 &&
+          bytes[8] === 0x57 && bytes[9] === 0x45 &&
+          bytes[10] === 0x42 && bytes[11] === 0x50;
+        if (!isWebP) throw new Error("Generated first banner is not a valid WebP");
+        const expectedLength = new DataView(bytes.buffer).getUint32(4, true) + 8;
+        if (expectedLength !== bytes.length) throw new Error("Generated first banner is incomplete");
+        setImage(image, bytes, "image/webp");
         return;
       }
 
+      // Second slide remains on its original binary WebP fragments.
       const parts = await Promise.all(
         Array.from({ length: definition.count }, (_, index) =>
           fetch(
             new URL(definition.prefix + ".part" + (index + 1) + "?v=6", base),
             { cache: "no-cache" }
           ).then((response) => {
-            if (!response.ok) throw new Error("Banner segment failed: " + definition.prefix + ".part" + (index + 1));
+            if (!response.ok) throw new Error("Banner image segment failed: " + definition.prefix + ".part" + (index + 1));
             return response.arrayBuffer();
           })
         )
@@ -38,21 +70,16 @@
         bytes.set(new Uint8Array(part), offset);
         offset += part.byteLength;
       }
-      const signature =
+      const isWebP =
         bytes.length >= 12 &&
         bytes[0] === 0x52 && bytes[1] === 0x49 &&
         bytes[2] === 0x46 && bytes[3] === 0x46 &&
         bytes[8] === 0x57 && bytes[9] === 0x45 &&
         bytes[10] === 0x42 && bytes[11] === 0x50;
-      if (!signature) throw new Error("Reassembled banner is not a valid WebP");
+      if (!isWebP) throw new Error("Reassembled delivery banner is not a valid WebP");
       const expectedLength = new DataView(bytes.buffer).getUint32(4, true) + 8;
-      if (expectedLength !== bytes.length) throw new Error("Incomplete WebP banner data");
-
-      const url = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
-      image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
-      image.addEventListener("error", () => console.error("Browser could not render banner:", definition.prefix), { once: true });
-      image.src = url;
-      if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
+      if (expectedLength !== bytes.length) throw new Error("Reassembled delivery banner is incomplete");
+      setImage(image, bytes, "image/webp");
     } catch (error) {
       console.error("Could not load banner:", definition.id, error);
     }
