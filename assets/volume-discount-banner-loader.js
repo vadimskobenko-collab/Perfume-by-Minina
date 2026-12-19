@@ -21,7 +21,13 @@
     }
     const imageUrl = URL.createObjectURL(new Blob([imageBytes], { type: "image/webp" }));
     document.querySelectorAll("img.volume-promo").forEach((image) => {
+      image.addEventListener("load", () => {
+        image.classList.add("is-loaded");
+      }, { once: true });
       image.src = imageUrl;
+      if (image.complete && image.naturalWidth > 0) {
+        image.classList.add("is-loaded");
+      }
     });
   }).catch((error) => console.error("Could not load volume discount banner:", error));
 })();

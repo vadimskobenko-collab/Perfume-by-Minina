@@ -59,7 +59,7 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
  .store-banner-wrap{width:min(1120px,100%);margin:0 auto 16px;padding:0}
 .store-banner{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
 .volume-promo-wrap{width:min(1120px,100%);margin:-7px auto 16px;padding:0}
-.volume-promo{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
+.volume-promo{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain;visibility:hidden}.volume-promo.is-loaded{visibility:visible}
 .store-footer{width:min(1120px,100%);margin:0 auto;padding:24px 20px 34px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:10px;line-height:1.8}
 .store-footer-name{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ink);margin-bottom:7px}
 .store-footer a{color:var(--gold-dark);text-decoration:none;font-weight:700}
@@ -108,7 +108,7 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
   <img class="store-banner" src="./assets/minina-banner.webp" alt="by MININA PERFUME">
 </header>
 <div class="volume-promo-wrap">
-  <img class="volume-promo" src="./assets/volume-discount-banner.svg?v=2" width="800" height="267" alt="Скидка за объём: от 100 мл любых ароматов — 100 рублей за мл вместо 150 рублей. Объём суммируется." loading="eager" decoding="async">
+  <img class="volume-promo" width="800" height="267" alt="Скидка за объём: от 100 мл любых ароматов — 100 рублей за мл вместо 150 рублей. Объём суммируется." loading="eager" decoding="async">
 </div>
 <section class="controls"><div class="search-wrap"><span>⌕</span><input id="search" class="search" type="search" placeholder="Поиск по названию аромата…" autocomplete="off"></div><div class="categories" id="categories"><button class="cat active">Все</button></div>
 <details class="filter-details" id="filterDetails"><summary>Подобрать аромат по параметрам</summary><div class="filter-grid">
@@ -450,5 +450,5 @@ setupStorefront();
 load();
 })();
 </script>
-<script src="./assets/volume-discount-banner-loader.js?v=6" defer></script>
+<script src="./assets/volume-discount-banner-loader.js?v=7" defer></script>
 </body></html>
