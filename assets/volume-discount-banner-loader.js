@@ -11,24 +11,26 @@
   async function loadBanner(definition) {
     const image = document.getElementById(definition.id);
     if (!image) return;
-    const parts = await Promise.all(
+
+    // Repository parts contain Base64 text, not raw image bytes.
+    const encodedParts = await Promise.all(
       Array.from({ length: definition.count }, (_, index) =>
-        fetch(new URL(definition.prefix + ".part" + (index + 1) + "?v=2", base), { cache: "no-cache" })
+        fetch(new URL(definition.prefix + ".part" + (index + 1) + "?v=3", base), { cache: "no-cache" })
           .then((response) => {
             if (!response.ok) throw new Error("Banner image segment failed: " + definition.prefix + ".part" + (index + 1));
-            return response.arrayBuffer();
+            return response.text();
           })
       )
     );
-    const total = parts.reduce((sum, part) => sum + part.byteLength, 0);
-    const bytes = new Uint8Array(total);
-    let offset = 0;
-    for (const part of parts) {
-      bytes.set(new Uint8Array(part), offset);
-      offset += part.byteLength;
-    }
+
+    const encoded = encodedParts.join("").replace(/\\s/g, "");
+    const binary = atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
     const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
     image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+    image.addEventListener("error", () => console.error("Decoded banner is not a valid WebP:", definition.prefix), { once: true });
     image.src = imageUrl;
     if (image.complete && image.naturalWidth > 0) image.classList.add("is-loaded");
   }
