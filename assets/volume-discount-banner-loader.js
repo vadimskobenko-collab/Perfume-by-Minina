@@ -46,7 +46,10 @@
       if (!isWebP) throw new Error("Reassembled banner is not a valid WebP: " + definition.prefix);
 
       const imageUrl = URL.createObjectURL(new Blob([bytes], { type: "image/webp" }));
-      image.addEventListener("load", () => image.classList.add("is-loaded"), { once: true });
+      image.addEventListener("load", () => {
+        image.classList.add("is-loaded");
+        syncCarouselRatio();
+      }, { once: true });
       image.addEventListener("error", () => {
         console.error("Browser could not render banner:", definition.prefix);
       }, { once: true });
@@ -57,8 +60,6 @@
     }
   }
 
-  banners.forEach(loadBanner);
-
   const track = document.getElementById("volumeCarouselTrack");
   const dots = Array.from(document.querySelectorAll(".volume-carousel-dot"));
   const carousel = document.getElementById("volumeCarousel");
@@ -67,6 +68,23 @@
   let active = 0;
   let timer = null;
   let touchStartX = 0;
+  const syncCarouselRatio = (index = active) => {
+    const slide = track.children[index];
+    const image = slide && slide.querySelector("img");
+    if (!image) {
+      carousel.style.aspectRatio = "3 / 1";
+      return;
+    }
+    const applyRatio = () => {
+      if (index !== active || !image.naturalWidth || !image.naturalHeight) return;
+      carousel.style.aspectRatio = image.naturalWidth + " / " + image.naturalHeight;
+    };
+    if (image.complete) applyRatio();
+    else image.addEventListener("load", applyRatio, { once: true });
+  };
+
+  banners.forEach(loadBanner);
+
   const show = (index) => {
     active = (index + dots.length) % dots.length;
     track.style.transform = "translate3d(-" + (active * 100) + "%,0,0)";
@@ -75,6 +93,7 @@
       if (i === active) dot.setAttribute("aria-current", "true");
       else dot.removeAttribute("aria-current");
     });
+    syncCarouselRatio(active);
   };
   const restart = () => {
     if (timer) clearInterval(timer);
