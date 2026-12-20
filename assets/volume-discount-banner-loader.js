@@ -90,7 +90,7 @@
   const track = document.getElementById("volumeCarouselTrack");
   const dots = Array.from(document.querySelectorAll(".volume-carousel-dot"));
   const carousel = document.getElementById("volumeCarousel");
-  if (!track || dots.length !== 4 || !carousel) return;
+  if (!track || !carousel || dots.length < 2 || dots.length !== track.children.length) return;
 
   let active = 0;
   let timer = null;
