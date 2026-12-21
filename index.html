@@ -128,7 +128,7 @@ button,input{font:inherit}button{cursor:pointer}.app{width:min(1120px,100%);marg
 .week-nav button{background:var(--card);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font:24px/1 Georgia,serif;color:var(--gold-dark);padding:0 0 4px;cursor:pointer}
 .week-nav button:disabled{opacity:.35}
 #weekCards{padding-bottom:14px}
-.week-place{position:absolute;top:9px;left:9px;border-radius:20px;padding:5px 10px;font:600 13px/1.2 Georgia,serif;letter-spacing:.5px;background:linear-gradient(120deg,#f9e9bd,#cfaa65);color:#32220c;box-shadow:0 2px 6px #0001}
+.week-place{position:absolute;top:9px;left:9px;border-radius:20px;padding:5px 10px;font:600 13px/1.2 Georgia,serif;letter-spacing:.5px;background:#252525;color:#fff;box-shadow:0 2px 6px #0001}
 @media(max-width:649.98px){
  #weekCards{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 11px)/2);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px;scrollbar-width:none}
  #weekCards::-webkit-scrollbar{display:none}
@@ -978,7 +978,7 @@ function productCard(p,rank){
     else{const add=document.createElement('button');add.className='add-btn';add.textContent=gift?'+ 1 шт.':'+ 10 мл';add.onclick=()=>changeQty(p,step);bottom.append(price,add)}
     body.append(cat,name);if(attributeNode)body.append(attributeNode);if(notesNode)body.append(notesNode);body.append(desc,bottom);card.append(photo,body);
     if(rank){
-      const place=document.createElement('span');place.className='week-place';place.textContent='№ '+rank;photo.append(place);
+      const place=document.createElement('span');place.className='week-place';place.setAttribute('aria-label','Аромат недели');place.innerHTML='<svg width="20" height="16" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 5l5 5 4-7 4 7 5-5-3 12H6z"/><path d="M6 19h12"/></svg>';photo.append(place);
     }
     return card;
 }
