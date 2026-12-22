@@ -548,7 +548,7 @@ body:has(#pcInboxDialog[open]){overflow:hidden}
 </style>
 <style id="minina-beta-design">
 :root{--ink:#30251f;--muted:#75675e;--paper:#faf7f3;--card:#fffdfb;--line:#e7ddd4;--gold:#ab8971;--gold-dark:#80563f;--shadow:0 6px 24px #48322509}
-body,body.cart-progress-visible{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body,body.cart-progress-visible{padding-bottom:calc(var(--beta-nav-height,76px) + var(--beta-cart-height,0px) + 12px)}
 #betaNotice{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;background:#eee3d7;color:#614b3b;font-size:11px;line-height:1.4}
 #betaNotice a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 #betaNotice strong{letter-spacing:.7px;font-size:10px}
@@ -564,15 +564,15 @@ body,body.cart-progress-visible{padding-bottom:calc(86px + env(safe-area-inset-b
 .search-wrap{margin-bottom:8px}
 .search{height:46px;font-size:14px;border-radius:14px;box-shadow:none;background:var(--card)}
 .categories{gap:7px}.cat{font-size:12px;font-weight:650;padding:10px 13px;text-transform:none}
-.filter-details>summary{font-size:12px;text-transform:none;min-height:44px}
+.filter-details>summary{font-size:11px;min-height:44px}
 #betaIntro{padding:14px 16px 5px}
 #betaIntro h1{font:500 27px/1.2 Georgia,serif;margin:0 0 6px}
 #betaIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
-.beta-home .controls .categories,.beta-home .controls #filterDetails,.beta-home #saleExit,.beta-home #betaSort{display:none}
-.beta-catalog #betaIntro,.beta-catalog .store-banner-wrap,.beta-catalog .volume-promo-wrap,.beta-catalog .set-entry,.beta-catalog #week,.beta-catalog #scentGuide:not(:has(#guideResults:not([hidden]))){display:none!important}
-.beta-home #catalog>.card:nth-of-type(n+5){display:none}
+/* All search and filter controls remain available on the home page. */
+.beta-catalog #betaIntro,.beta-catalog .store-banner-wrap,.beta-catalog .volume-promo-wrap,.beta-catalog .set-entry,.beta-catalog #week{display:none!important}
+/* Show the entire filtered collection on the home page. */
 #betaSeeAll{display:none}
-.beta-home #betaSeeAll{display:block;width:calc(100% - 32px);margin:4px 16px 20px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--gold-dark);font-weight:750}
+
 .section-head{padding:16px 16px 10px;align-items:center}
 .section-title{font:600 22px/1.2 Georgia,serif;letter-spacing:-.3px}.section-count{font-size:11px}
 .catalog{gap:12px;padding:0 16px 20px}.card{border-radius:15px;box-shadow:none;overflow:hidden}
@@ -587,7 +587,7 @@ body,body.cart-progress-visible{padding-bottom:calc(86px + env(safe-area-inset-b
 .counter{justify-content:space-between;min-height:40px;border-radius:10px}
 .counter button{width:36px;height:40px;font-size:18px}.counter span{font-size:12px}
 .favorite-toggle{background:#fffdfbf2;color:var(--gold-dark);border-color:var(--line)}
-#cartbar{display:none!important}
+#cartbar{bottom:var(--beta-nav-height,76px);width:min(100%,720px);padding:11px 16px;border-radius:16px 16px 0 0;z-index:44;box-shadow:0 -8px 30px #0002}
 #betaNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);z-index:45;background:#fffdfbf7;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px 5px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #4832250a;backdrop-filter:blur(10px)}
 #betaNav button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;background:none;color:#75675e;border:0;border-radius:10px;min-height:58px;font-size:10px;white-space:nowrap;padding:4px 2px}
 #betaNav button svg{width:22px;height:22px}
@@ -608,7 +608,7 @@ body:has(#betaCartDialog[open]){overflow:hidden}
 #betaCartProgress{font-size:12px;color:var(--gold-dark);line-height:1.5;margin:0 0 10px}
 #betaCartTotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px}
 #betaCartTotal strong{font-size:20px}
-#betaToast{position:fixed;z-index:55;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:10px 16px;font-size:12px;max-width:90%;text-align:center;pointer-events:none}
+#betaToast{position:fixed;z-index:55;bottom:calc(var(--beta-nav-height,76px) + var(--beta-cart-height,0px) + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:white;border-radius:12px;padding:10px 16px;font-size:12px;max-width:90%;text-align:center;pointer-events:none}
 #betaToast[hidden]{display:none}
 #overlay .modal{max-height:94dvh;border-radius:20px}
 #overlay .modal-gallery{aspect-ratio:5/4}
@@ -797,7 +797,7 @@ body:has(#betaCartDialog[open]){overflow:hidden}
   <div class="guideRow" id="noteFooter"><button type="button" id="noteClear">Сбросить</button><button type="button" id="noteApply">Применить</button></div>
 </dialog>
 <section class="controls"><button type="button" id="saleExit" hidden>SALE % · Весь каталог ×</button><div class="search-wrap"><span>⌕</span><input id="search" class="search" type="search" placeholder="Поиск по названию аромата…" autocomplete="off"></div><div class="categories" id="categories"><button class="cat active">ВСЕ</button></div>
-<details class="filter-details" id="filterDetails"><summary>Фильтры ароматов</summary><div class="filter-grid">
+<details class="filter-details" id="filterDetails"><summary>ПОДОБРАТЬ АРОМАТ ПО ПАРАМЕТРАМ</summary><div class="filter-grid">
 <div class="filter-field"><label for="filterGender">Пол</label><select id="filterGender"><option value="">Любой</option><option>Женский</option><option>Мужской</option><option>Унисекс</option></select></div>
 <div class="filter-field"><label for="filterFamily">Группа ароматов</label><select id="filterFamily"><option value="">Все группы</option></select></div>
 <div class="filter-field"><label for="filterBrand">Бренд</label><select id="filterBrand"><option value="">Все бренды</option></select></div>
@@ -1762,7 +1762,7 @@ function productCard(p,weekly=false){
     const desc=document.createElement('p');desc.className='card-desc';desc.textContent=p.description||' ';
     const bottom=document.createElement('div');bottom.className='card-bottom';
     const gift=isGiftPackaging(p),step=gift?1:10,unit=gift?'шт.':'мл';
-    const price=document.createElement('div');price.className='price';price.textContent=(unitPrice(p)*step).toLocaleString('ru-RU')+' ₽';const per=document.createElement('small');per.textContent=gift?' / шт.':' / 10 мл';price.append(per);showSalePrice(price,p,step);
+    const priceQty=cart[p.id]||step;const price=document.createElement('div');price.className='price';price.textContent=(unitPrice(p)*priceQty).toLocaleString('ru-RU')+' ₽';const per=document.createElement('small');per.textContent=' / '+priceQty+(gift?' шт.':' мл');price.append(per);showSalePrice(price,p,priceQty);
     if(cart[p.id]){const cnt=document.createElement('div');cnt.className='counter';const dec=document.createElement('button');dec.textContent='−';dec.onclick=()=>changeQty(p,-step);const val=document.createElement('span');val.textContent=cart[p.id]+' '+unit;const inc=document.createElement('button');inc.textContent='+';inc.onclick=()=>changeQty(p,step);cnt.append(dec,val,inc);bottom.append(price,cnt)}
     else{const add=document.createElement('button');add.className='add-btn';add.textContent=gift?'+ В корзину':'+ 10 мл';add.onclick=()=>changeQty(p,step);bottom.append(price,add)}
     body.append(cat,name);if(attributeNode)body.append(attributeNode);if(notesNode)body.append(notesNode);body.append(desc,bottom);card.append(photo,body);
@@ -2580,41 +2580,31 @@ function betaSetPage(page,scroll=true){
 }
 function betaNavigate(page){
  if(page==='profile'){$('pcOpen').click();return}
- if(page==='cart'){betaUpdateCart();$('betaCartDialog').showModal();return}
+ if(page==='cart'){if(products.some(p=>cart[p.id]>0))$('checkout').click();else betaToast('Корзина пока пуста');return}
  betaSetPage(page);
  saleOnly=false;activeCategory=page==='favorites'?favoriteCategory:'Все';
  $('search').value='';$('collectionSort').value='';$('filterDetails').open=false;
  renderCategories();resetAttributeFilters();render();
 }
+function betaMeasureBottom(){
+ const nav=$('betaNav'),bar=$('cartbar');
+ document.documentElement.style.setProperty('--beta-nav-height',Math.ceil(nav.getBoundingClientRect().height)+'px');
+ document.documentElement.style.setProperty('--beta-cart-height',Math.ceil(bar.getBoundingClientRect().height)+'px');
+}
 function betaUpdateCart(){
  const entries=products.filter(p=>cart[p.id]>0);
  const count=$('betaNavCartCount');count.textContent=String(entries.length);count.hidden=!entries.length;
- const dialog=$('betaCartDialog');
- if(!dialog.open)return;
- const list=$('betaCartList');list.replaceChildren();
- if(!entries.length){list.append(pcMake('div','pc-empty','Корзина пока пуста'));$('betaCartCheckout').disabled=true}
- else $('betaCartCheckout').disabled=false;
- for(const p of entries){const gift=isGiftPackaging(p),step=gift?1:10,row=pcMake('div','beta-cart-row'),copy=pcMake('div','beta-cart-copy'),img=document.createElement('img');img.alt='';if(p.product_images[0])img.src=imageUrl(p.product_images[0].storage_path);
- copy.append(pcMake('strong','',p.name),pcMake('small','',(unitPrice(p)*cart[p.id]).toLocaleString('ru-RU')+' ₽'));
- const controls=pcMake('div','beta-cart-controls');
- function button(label,fn,aria){const b=pcMake('button','',label);b.type='button';b.onclick=fn;if(aria)b.setAttribute('aria-label',aria);return b}
- controls.append(button('−',()=>changeQty(p,-step),'Уменьшить'),pcMake('span','',cart[p.id]+(gift?' шт.':' мл')),button('+',()=>changeQty(p,step),'Увеличить'));
- const remove=button('Убрать',()=>changeQty(p,-cart[p.id]));remove.className='beta-cart-remove';controls.append(remove);copy.append(controls);row.append(img,copy);list.append(row)}
- $('betaCartTotal').querySelector('strong').textContent=totalPrice().toLocaleString('ru-RU')+' ₽';
- $('betaCartProgress').textContent=$('cartProgress').hidden?'':$('cartProgressLabel').textContent;
+ betaMeasureBottom();
 }
 function betaInit(){
- const controls=document.querySelector('.controls');$('betaIntro').after(controls);
+ const controls=document.querySelector('.controls');$('betaIntro').after(controls);controls.after($('scentGuide'));
  document.querySelector('#overlay .modal').append(document.querySelector('#overlay .modal-footer'));
  for(const b of $('betaVolumes').children)b.onclick=()=>{selectedQty=Number(b.dataset.ml);drawModalPrice();haptic('light')};
  for(const b of document.querySelectorAll('#betaNav button'))b.onclick=()=>betaNavigate(b.dataset.betaTab);
  $('betaSeeAll').onclick=()=>betaNavigate('catalog');
- $('betaCartClose').onclick=()=>$('betaCartDialog').close();
- $('betaCartDialog').addEventListener('click',e=>{if(e.target===$('betaCartDialog'))$('betaCartDialog').close()});
- $('betaCartCheckout').onclick=()=>{$('betaCartDialog').close();openCheckout()};
- $('betaCartDialog').addEventListener('close',()=>{});
- // Render after the dialog is open, otherwise the cart is not drawn.
- for(const b of document.querySelectorAll('#betaNav [data-beta-tab="cart"]'))b.onclick=()=>{$('betaCartDialog').showModal();betaUpdateCart()};
+ betaMeasureBottom();
+ window.addEventListener('resize',betaMeasureBottom,{passive:true});
+ if(window.ResizeObserver){const observer=new ResizeObserver(betaMeasureBottom);observer.observe($('betaNav'));observer.observe($('cartbar'))}
 }
 betaInit();
 setupStorefront();
