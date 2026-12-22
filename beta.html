@@ -622,6 +622,46 @@ body:has(#betaCartDialog[open]){overflow:hidden}
 @media(max-width:350px){.catalog{padding-left:10px;padding-right:10px;gap:8px}.card-body{padding:9px}.card-title{font-size:14px}#betaNav button{font-size:9px}}
 @media(min-width:650px){.catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style id="minina-beta-profile-v2">
+#pcDialog{width:min(520px,calc(100% - 24px));max-height:90vh;max-height:90dvh;border-radius:22px;background:var(--paper)}
+#pcDialog .pc-top{padding:21px 20px 15px;border-bottom:0;align-items:flex-start}
+#pcDialog .pc-top h2{font:600 26px/1.2 Georgia,serif;margin:0}
+#pcDialog .pc-intro{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+#pcDialog .pc-close{width:36px;height:36px;font-size:23px;flex:none}
+#pcDialog .pc-content{padding:0 20px 20px}
+#pcDialog .pc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid var(--line);margin:0 0 16px}
+#pcDialog .pc-tab{position:relative;background:transparent;color:var(--muted);border:0;border-radius:0;font-size:13px;font-weight:650;min-height:44px;padding:7px 3px;gap:4px;white-space:nowrap}
+#pcDialog .pc-tab[aria-pressed=true]{color:var(--gold-dark);font-weight:800;background:transparent}
+#pcDialog .pc-tab[aria-pressed=true]:after{content:'';position:absolute;inset:auto 8px -1px;height:2px;background:var(--gold-dark);border-radius:2px}
+#pcDialog .pc-count{font-size:10px;font-weight:650;color:inherit;opacity:.8}
+#pcDialog .pc-list{gap:9px;min-height:96px}
+#pcDialog .pc-empty{border:0;background:transparent;padding:19px 8px 24px;line-height:1.6;font-size:13px}
+#pcDialog .pc-empty strong{font-size:15px;margin-bottom:4px}
+#pcDialog .pc-empty-icon{display:grid;place-items:center;width:45px;height:45px;margin:0 auto 10px;border-radius:50%;background:#f1e7de;color:var(--gold-dark)}
+#pcDialog .pc-empty-icon svg{width:23px;height:23px}
+#pcDialog .pc-empty-link{display:block;margin:11px auto 0;padding:10px 12px;border:0;background:transparent;color:var(--gold-dark);font-size:12px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#pcDialog .pc-service{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+#pcDialog .pc-service h3{margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.5px;text-transform:uppercase}
+#pcDialog .pc-service-row{display:flex;align-items:center;text-align:left;gap:12px;min-height:58px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);border-radius:0;line-height:1.4}
+#pcDialog .pc-service-row[hidden]{display:none!important}
+#pcDialog .pc-service-row svg{width:22px;height:22px;flex:none;color:var(--gold-dark)}
+#pcDialog .pc-service-copy{display:grid;gap:3px;flex:1;min-width:0}
+#pcDialog .pc-service-copy strong{font-size:13px;font-weight:700}
+#pcDialog .pc-service-copy small{color:var(--muted);font-size:11px;font-weight:400}
+#pcDialog .pc-service-chevron{font-size:22px;color:var(--gold-dark);font-weight:400}
+#pcDialog .pc-service-status{font-size:11px;color:var(--gold-dark);font-weight:750;white-space:nowrap}
+#pcDialog #pcPointsTab[aria-pressed=true] .pc-service-copy strong{color:var(--gold-dark)}
+#pcDialog #pcNewsInvite{margin:0;display:block}
+#pcDialog #pcNewsInviteStatus{margin-top:5px;text-align:left}
+#pcDialog #pcNewsInviteButton:disabled{opacity:.55}
+#pcDialog .pc-panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#pcDialog .pc-panel-heading[hidden]{display:none}
+#pcDialog .pc-panel-heading button{border:1px solid var(--line);background:var(--card);border-radius:50%;width:36px;height:36px;color:var(--ink)}
+#pcDialog .pc-panel-heading h3{margin:0;font-size:14px}
+#pcDialog .pc-foot{font-size:10px;margin:15px 0 0;line-height:1.5;color:var(--muted)}
+@media(max-width:600px){#pcDialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:90dvh;border-radius:24px 24px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}#pcDialog .pc-top{padding:20px 16px 13px}#pcDialog .pc-content{padding:0 16px 18px}#pcDialog .pc-top h2{font-size:24px}#pcDialog .pc-tab{font-size:12px}}
+@media(max-width:350px){#pcDialog .pc-tab{font-size:11px;gap:2px}#pcDialog .pc-content{padding-left:12px;padding-right:12px}}
+</style>
 </head>
 <body class="beta-home"><div id="betaNotice"><span><strong>MININA 2.0 BETA</strong> · Тестовый режим, без реальных заказов</span><a href="./index.html">Рабочая версия</a></div>
 <header class="store-banner-wrap" data-banner-slot="hero">
@@ -637,12 +677,21 @@ body:has(#betaCartDialog[open]){overflow:hidden}
  <div class="pc-inbox-top"><div class="pc-inbox-grip" aria-hidden="true"></div><div class="pc-inbox-heading"><h2 id="pcInboxTitle">Уведомления</h2><div class="pc-inbox-head-actions"><button type="button" id="pcInboxSound" class="pc-inbox-icon" aria-label="Включить звук"></button><button class="pc-close" id="pcInboxClose" type="button" aria-label="Закрыть">×</button></div></div><div class="pc-inbox-toolbar"><span class="pc-small" id="pcInboxSummary"></span><button type="button" id="pcInboxRead">Прочитать все</button></div></div>
  <p id="pcInboxStatus" class="pc-small" role="status"></p><div id="pcInboxList"></div></dialog>
 <dialog id="pcDialog" aria-labelledby="pcTitle">
-  <div class="pc-top"><div><div class="pc-kicker">PERFUME BY MININA</div><h2 id="pcTitle">Личный кабинет</h2></div><button type="button" class="pc-close" id="pcClose" aria-label="Закрыть личный кабинет">×</button></div>
+  <div class="pc-top"><div><h2 id="pcTitle">Личный кабинет</h2><p class="pc-intro">Избранное, заказы и история просмотров</p></div><button type="button" class="pc-close" id="pcClose" aria-label="Закрыть личный кабинет">×</button></div>
   <div class="pc-content">
-    <div id="pcNewsInvite" hidden><button type="button" class="pc-action secondary" id="pcNewsInviteButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span>Подписаться на новости магазина</span></button><p class="pc-small" id="pcNewsInviteStatus" role="status" hidden></p></div>
-    <p class="pc-intro">Сохраняйте любимые ароматы и возвращайтесь к тем, которые недавно смотрели.</p>
-    <div class="pc-tabs" role="group" aria-label="Разделы личного кабинета"><button class="pc-tab" id="pcFavTab" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg> Избранное <span id="pcFavCount" class="pc-count"></span></button><button class="pc-tab" id="pcRecentTab" type="button" aria-pressed="false">Недавние <span id="pcRecentCount" class="pc-count"></span></button><button class="pc-tab" id="pcOrdersTab" type="button" aria-pressed="false">Мои заказы</button><button class="pc-tab" id="pcPointsTab" type="button" aria-pressed="false">Мои ПВЗ Ozon</button></div>
+    <div class="pc-tabs" role="group" aria-label="Разделы личного кабинета">
+      <button class="pc-tab" id="pcFavTab" type="button" aria-pressed="true">Избранное <span id="pcFavCount" class="pc-count"></span></button>
+      <button class="pc-tab" id="pcOrdersTab" type="button" aria-pressed="false">Заказы</button>
+      <button class="pc-tab" id="pcRecentTab" type="button" aria-pressed="false">Недавние <span id="pcRecentCount" class="pc-count"></span></button>
+    </div>
+    <div class="pc-panel-heading" id="pcPanelHeading" hidden><button type="button" id="pcPointsBack" aria-label="Вернуться к разделам">←</button><h3>Мои ПВЗ Ozon</h3></div>
     <div id="pcList" class="pc-list" aria-live="polite"></div><button id="pcClear" type="button" class="pc-clear" hidden>Очистить историю просмотров</button>
+    <section class="pc-service" aria-labelledby="pcServiceTitle">
+      <h3 id="pcServiceTitle">Настройки</h3>
+      <button type="button" class="pc-service-row" id="pcPointsTab" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="pc-service-copy"><strong>Мои ПВЗ Ozon</strong><small>Сохранённые пункты выдачи</small></span><span class="pc-service-chevron" aria-hidden="true">›</span></button>
+      <button type="button" class="pc-service-row" id="pcEditProfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20"/></svg><span class="pc-service-copy"><strong>Личные данные</strong><small>Имя и контактный телефон</small></span><span class="pc-service-chevron" aria-hidden="true">›</span></button>
+      <div id="pcNewsInvite" hidden><button type="button" class="pc-service-row" id="pcNewsInviteButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="pc-service-copy"><strong>Новости магазина</strong><small id="pcNewsDescription">Новинки и акции</small></span><span class="pc-service-status" id="pcNewsAction">Включить</span></button><p class="pc-small" id="pcNewsInviteStatus" role="status" hidden></p></div>
+    </section>
     <p class="pc-foot" id="pcStorageNote">Избранное и история сохраняются на этом устройстве.</p>
   </div>
 </dialog>
@@ -971,8 +1020,12 @@ function pcDrawAccount(){
   const gate=$('pcWelcomeDialog'),connect=$('pcWelcomeConnect'),subscribe=$('pcWelcomeSubscribe'),status=$('pcWelcomeStatus');
   footer.hidden=!available;
   const invite=$('pcNewsInvite'),inviteButton=$('pcNewsInviteButton'),inviteStatus=$('pcNewsInviteStatus');
-  invite.hidden=!(available&&pcAccountActive&&crmInfo.subscriptionConsent&&!pcSubscribed);
+  invite.hidden=!(available&&pcAccountActive&&crmInfo.subscriptionConsent);
   inviteButton.disabled=pcAccountBusy;
+  $('pcNewsAction').textContent=pcSubscribed?'Отключить':'Включить';
+  $('pcNewsDescription').textContent=pcSubscribed?'Подписка включена':'Новинки и акции';
+  $('pcEditProfile').hidden=!(available&&pcAccountActive&&crmInfo.accountProfile);
+  $('pcEditProfile').disabled=pcAccountBusy;
   const inviteError=pcAccountMessage.startsWith('Не удалось')?pcAccountMessage:'';
   inviteStatus.textContent=inviteError;inviteStatus.hidden=!inviteError;
   connect.disabled=!available||pcAccountBusy;
@@ -1259,12 +1312,15 @@ function pcUpdateModal(){
   b.setAttribute('aria-pressed',String(selected));
   b.innerHTML=PC_HEART_SVG;b.append(document.createTextNode(selected?' В избранном':' В избранное'));
 }
+let pcLastPrimaryTab='favorites';
 function pcDraw(){
   if(!pcAccountActive||!crmInfo?.accountConsent){$('pcList').replaceChildren();pcDrawAccount();return}
   $('pcFavTab').setAttribute('aria-pressed',String(pcTab==='favorites'));
   $('pcRecentTab').setAttribute('aria-pressed',String(pcTab==='recent'));
   $('pcOrdersTab').setAttribute('aria-pressed',String(pcTab==='orders'));
   $('pcPointsTab').setAttribute('aria-pressed',String(pcTab==='points'));
+  $('pcPanelHeading').hidden=pcTab!=='points';
+  if(pcTab!=='points')pcLastPrimaryTab=pcTab;
   $('pcFavCount').textContent=String(pcProducts('favorites').length);
   $('pcRecentCount').textContent=String(pcProducts('recent').length);
   $('pcClear').hidden=pcTab!=='recent'||!pcRecent.length;
@@ -1278,7 +1334,9 @@ function pcDraw(){
     const block=document.createElement('div');block.className='pc-empty';
     const title=document.createElement('strong');
     title.textContent=!pcCatalogReady?'Каталог ещё не загружен':pcTab==='favorites'?'Пока нет избранных ароматов':'История пока пуста';
-    block.append(title,document.createTextNode(!pcCatalogReady?'Дождитесь загрузки каталога или обновите страницу.':pcTab==='favorites'?'Нажмите на сердечко у понравившегося аромата.':'Откройте любой аромат в каталоге — он появится здесь.'));
+    const icon=pcMake('span','pc-empty-icon');icon.setAttribute('aria-hidden','true');icon.innerHTML=pcTab==='favorites'?PC_HEART_SVG:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    block.append(icon,title,document.createTextNode(!pcCatalogReady?'Дождитесь загрузки каталога или обновите страницу.':pcTab==='favorites'?'Нажмите на сердечко у понравившегося аромата.':'Откройте любой аромат в каталоге — он появится здесь.'));
+    if(pcCatalogReady){const browse=pcMake('button','pc-empty-link','Перейти в каталог');browse.type='button';browse.onclick=()=>{$('pcDialog').close();betaNavigate('catalog')};block.append(browse)}
     list.append(block);return;
   }
   for(const p of items){
@@ -1290,7 +1348,7 @@ function pcDraw(){
     const copy=document.createElement('span');copy.className='pc-copy';
     const brand=document.createElement('span');brand.className='pc-brand';brand.textContent=p.filterMeta?.brand||p.category||'Аромат';
     const name=document.createElement('strong');name.className='pc-name';name.textContent=p.name;
-    const cost=document.createElement('span');cost.className='pc-price';cost.textContent=(onSale(p)?100:Number(p.price_per_ml)).toLocaleString('ru-RU')+' ₽ / мл';
+    const cost=document.createElement('span');cost.className='pc-price';cost.textContent=(unitPrice(p)*10).toLocaleString('ru-RU')+' ₽ / 10 мл';
     copy.append(brand,name,cost);open.append(photo,copy);
     open.onclick=()=>{$('pcDialog').close();openModal(p);haptic('light')};
     const heart=document.createElement('button');heart.type='button';heart.className='pc-heart favorite-toggle';
@@ -1405,7 +1463,8 @@ function pcInit(){
   $('pcWelcomeClose').onclick=()=>$('pcWelcomeDialog').close();
   $('pcWelcomeConnect').onclick=()=>pcAskAccount('account_enable');
   $('pcWelcomeSubscribe').onclick=()=>pcAskAccount('subscribe');
-  $('pcNewsInviteButton').onclick=()=>pcAskAccount('subscribe');
+  $('pcNewsInviteButton').onclick=()=>pcAskAccount(pcSubscribed?'unsubscribe':'subscribe');
+  $('pcEditProfile').onclick=()=>pcAskAccount('account_enable');
   $('pcCancelClose').onclick=$('pcCancelKeep').onclick=()=>{pcCloseCancel();if($('pcDialog').open&&pcTab==='orders')pcRefreshHistory()};
   $('pcCancelDialog').addEventListener('cancel',e=>{if(pcCancelBusy)e.preventDefault();else pcCancelTarget=null});
   $('pcCancelReason').onchange=()=>{const other=$('pcCancelReason').value==='other';$('pcCancelOtherLabel').hidden=!other;$('pcCancelOther').required=other};
@@ -1427,7 +1486,8 @@ function pcInit(){
   $('pcOrdersTab').onclick=()=>{pcTab='orders';pcRefreshHistory()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('pcDialog').open&&pcTab==='orders'&&pcAccountActive)pcRefreshHistory(true)});
   setInterval(()=>{if(!document.hidden&&$('pcDialog').open&&pcTab==='orders'&&pcAccountActive&&!pcAccountBusy&&!pcCancelBusy&&!$('pcConsentDialog').open&&!$('pcCancelDialog').open)pcRefreshHistory(true)},30000);
-  $('pcPointsTab').onclick=()=>{pcTab='points';pcDraw()};
+  $('pcPointsTab').onclick=()=>{pcTab='points';pcDraw();$('pcPanelHeading').scrollIntoView({block:'nearest'})};
+  $('pcPointsBack').onclick=()=>{pcTab=pcLastPrimaryTab;if(pcTab==='orders')pcRefreshHistory();else pcDraw()};
   $('pcCheckoutPoints').onchange=()=>pcFillOzon(true);
   $('pcClose').onclick=()=>$('pcDialog').close();
   $('pcFavTab').onclick=()=>{pcTab='favorites';pcDraw()};
