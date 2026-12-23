@@ -942,7 +942,7 @@ body,body.cart-progress-visible{padding-bottom:calc(var(--v2-nav-height,76px) + 
 <div id="omMap" hidden aria-label="Карта пунктов выдачи"></div><button type="button" id="omNearby" class="pc-action secondary" hidden>Найти ПВЗ в этой области</button>
 <div id="omPointList" aria-label="Найденные пункты выдачи"></div><button type="button" id="omChoose" class="pc-action" disabled>Выбрать этот ПВЗ</button>
 <button type="button" id="omManual" class="pc-action secondary">Ввести адрес вручную</button>
-<p class="om-note">Данные OpenStreetMap могут быть неполными. Возможность доставки через «Посылку» проверяется в Ozon. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Для поиска передаётся только название населённого пункта и область карты; телефон не передаётся.</p>
+<p class="om-note">Данные OpenStreetMap могут быть неполными. Возможность доставки через «Посылку» проверяется в Ozon. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Города: <a href="https://github.com/hflabs/city" target="_blank" rel="noopener noreferrer">HFLabs</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, адаптированный список городов). Поиск города выполняется локально; при поиске ПВЗ передаются только координаты области карты.</p>
 </div></dialog>
 <div class="cartbar" id="cartbar"><div class="cart-progress" id="cartProgress" hidden><div class="cart-progress-label" id="cartProgressLabel" aria-live="polite"></div><div class="cart-progress-track" id="cartProgressTrack" role="progressbar" aria-label="Объём до скидки" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="cart-progress-fill" id="cartProgressFill"></div></div></div><div class="cart-meta"><div class="cart-volume" id="cartVolume">0 мл</div><div class="cart-total" id="cartTotal">0 ₽</div></div><button class="cart-submit" id="checkout">Перейти к заказу →</button></div>
 <div class="overlay" id="overlay" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="close" id="close" aria-label="Закрыть">×</button><button type="button" id="scentBack" hidden>Назад<span id="scentPrevious"></span></button><div class="product-scroll"><div class="modal-gallery"><img id="modalImg" alt=""><button class="slide prev" id="prev" aria-label="Предыдущее фото">‹</button><button class="slide next" id="next" aria-label="Следующее фото">›</button><div class="dots" id="dots"></div></div><div class="modal-thumbs" id="thumbs"></div><div class="modal-body"><div class="modal-category" id="modalCategory"></div><h2 class="modal-title" id="modalTitle" aria-live="polite"></h2><button type="button" class="pc-modal-heart" id="pcModalHeart" aria-pressed="false" hidden>♡ В избранное</button><div class="modal-meta" id="modalMeta" hidden></div><p class="modal-desc" id="modalDesc"></p><div class="modal-notes" id="modalNotes" hidden></div><div class="qty-line"><span class="qty-label" id="qtyLabel">Выберите объём</span><div class="qty-control"><button id="minus" aria-label="Уменьшить">−</button><strong id="qty">10 мл</strong><button id="plus" aria-label="Увеличить">+</button></div></div><div id="v2Volumes" aria-label="Быстрый выбор объёма"><button type="button" data-ml="10" aria-pressed="false">10 мл</button><button type="button" data-ml="20" aria-pressed="false">20 мл</button><button type="button" data-ml="30" aria-pressed="false">30 мл</button><button type="button" data-ml="50" aria-pressed="false">50 мл</button></div><div class="modal-footer"><div class="modal-price" id="modalPrice">0 ₽</div><button class="add-modal" id="addModal">Добавить в корзину</button></div><section id="similarScents" aria-labelledby="similarTitle" hidden><h3 id="similarTitle">Похожие ароматы</h3><div id="similarItems"></div></section></div></div></section></div>
@@ -2805,7 +2805,7 @@ function v2Init(){
 v2Init();
 // Limited test-only map integration. No production CRM or Ozon credentials.
 const omDialog=$('ozonMapDialog'),omCity=$('omCity'),omCities=$('omCities'),omStatus=$('omStatus'),omList=$('omPointList'),omMapNode=$('omMap');
-const OM_PHOTON='https://photon.komoot.io/api/',OM_OVERPASS='https://overpass.private.coffee/api/interpreter',OM_TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OM_OVERPASS='https://overpass.private.coffee/api/interpreter',OM_TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 let omCallback=null,omMap=null,omLayer=null,omSelection=null,omPlace=null,omSeq=0,omTimer=0,omSearchController=null,omPointController=null,omGeoRequests=0,omPointRequests=0,omLastGeo=0,omLastPoints=0,omLibrary=null;
 const omCitiesCache=new Map(),omPointsCache=new Map(),omMarkers=new Map();
 const omText=(tag,cls,value)=>pcMake(tag,cls,value);
@@ -2814,8 +2814,8 @@ function omResetSelection(){omSelection=null;$('omChoose').disabled=true;omList.
 function omAbort(){clearTimeout(omTimer);omSearchController?.abort();omPointController?.abort();omSeq++}
 function openOzonMap(initial,onChoose){
  omAbort();omCallback=onChoose;omPlace=null;omResetSelection();omCity.value=initial||'';omCities.replaceChildren();omMapNode.hidden=true;$('omNearby').hidden=true;
- omMessage('Введите минимум три буквы и выберите населённый пункт.');omDialog.showModal();
- if(omCity.value.trim().length>=3)omSearchCities();
+ omMessage('Введите минимум две буквы и выберите город.');omDialog.showModal();
+ if(omCity.value.trim().length>=2)omSearchCities();
 }
 function omClose(){omDialog.close()}
 $('omClose').onclick=omClose;$('omManual').onclick=omClose;
@@ -2832,24 +2832,23 @@ function omDrawCities(results,seq){
  for(const p of results){const b=omText('button','om-city');b.type='button';b.append(omText('strong','',p.name),omText('small','',p.region||'Россия'));b.onclick=()=>omSelectCity(p);omCities.append(b)}
  omMessage(results.length?'Выберите нужный населённый пункт.':'Ничего не найдено. Проверьте название или введите адрес вручную.');
 }
-async function omSearchCities(){
- const q=omCity.value.trim();if(q.length<3){omMessage('Введите минимум три буквы.');return}
- omAbort();const seq=omSeq;omPlace=null;omResetSelection();omMapNode.hidden=true;$('omNearby').hidden=true;omCities.replaceChildren();
- const key=q.toLocaleLowerCase('ru').replace(/ё/g,'е');
- if(omCitiesCache.has(key)){omDrawCities(omCitiesCache.get(key),seq);return}
- if(omGeoRequests>=14){omMessage('Лимит поиска в тесте исчерпан. Можно ввести адрес вручную.');return}
- if(Date.now()-omLastGeo<1500){omTimer=setTimeout(()=>{if(seq===omSeq&&omDialog.open)omSearchCities()},1500);return}
- omLastGeo=Date.now();omGeoRequests++;omSearchController=new AbortController();omMessage('Ищем населённые пункты…');
- try{
-  const url=new URL(OM_PHOTON);url.search=new URLSearchParams({q,limit:'8',countrycode:'RU',lang:'ru'});url.searchParams.append('layer','city');url.searchParams.append('layer','locality');
-  const data=await omFetch(url,omSearchController,12000);
-  const seen=new Set(),results=[];
-  for(const f of data.features||[]){const p=f.properties||{},[lon,lat]=f.geometry?.coordinates||[];if(p.countrycode!=='RU'||!p.name||!Number.isFinite(lat)||!Number.isFinite(lon)||!['city','town','village','hamlet','isolated_dwelling','municipality','locality'].includes(p.osm_value||p.type))continue;
-    const region=[p.state,p.county].filter((v,i,a)=>v&&v!==p.name&&a.indexOf(v)===i).join(' · '),id=p.name+'|'+region;if(seen.has(id))continue;seen.add(id);results.push({name:p.name,region,lat,lon})}
-  omCitiesCache.set(key,results);omDrawCities(results,seq);
- }catch(e){if(seq===omSeq&&omDialog.open)omMessage('Справочник временно недоступен. Попробуйте позже или введите адрес вручную.')}
+let omLocalCities=null;
+function omNormalize(v){return String(v||'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[-–—]/g,' ').replace(/\s+/g,' ')}
+async function omGetLocalCities(){
+ if(!omLocalCities){omLocalCities=fetch('./assets/ozon-beta-cities.json',{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{if(!Array.isArray(data.rows)||data.rows.length<1000)throw Error('Bad city list');return data.rows}).catch(e=>{omLocalCities=null;throw e})}
+ return omLocalCities;
 }
-omCity.addEventListener('input',()=>{omAbort();omCities.replaceChildren();omPlace=null;omResetSelection();omMapNode.hidden=true;$('omNearby').hidden=true;const q=omCity.value.trim();omMessage(q.length<3?'Введите минимум три буквы.':'Ищем по мере ввода…');if(q.length>=3)omTimer=setTimeout(omSearchCities,1300)});
+async function omSearchCities(){
+ const q=omNormalize(omCity.value);if(q.length<2){omMessage('Введите минимум две буквы.');return}
+ omAbort();const seq=omSeq;omPlace=null;omResetSelection();omMapNode.hidden=true;$('omNearby').hidden=true;omCities.replaceChildren();
+ omMessage('Ищем в локальном справочнике…');
+ try{
+  const rows=await omGetLocalCities();if(seq!==omSeq||!omDialog.open)return;
+  const results=rows.map(([name,region,lat,lon,pop])=>({name,region,lat,lon,pop,key:omNormalize(name)})).filter(p=>p.key.startsWith(q)||p.key.includes(q)).sort((a,b)=>Number(b.key===q)-Number(a.key===q)||Number(b.key.startsWith(q))-Number(a.key.startsWith(q))||b.pop-a.pop).slice(0,12);
+  omDrawCities(results,seq);
+ }catch(e){if(seq===omSeq&&omDialog.open)omMessage('Не удалось загрузить файл городов. Обновите Beta или укажите адрес вручную.')}
+}
+omCity.addEventListener('input',()=>{omAbort();omCities.replaceChildren();omPlace=null;omResetSelection();omMapNode.hidden=true;$('omNearby').hidden=true;const q=omCity.value.trim();omMessage(q.length<2?'Введите минимум две буквы.':'Ищем по мере ввода…');if(q.length>=2)omTimer=setTimeout(omSearchCities,160)});
 omCity.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();omSearchCities()}});
 $('omSearch').onclick=omSearchCities;
 function omLoadLeaflet(){
