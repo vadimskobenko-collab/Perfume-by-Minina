@@ -771,6 +771,19 @@ fieldset[data-fv-group]{border:1px solid var(--field-error)!important;border-rad
 <style id="store-hit-v2">
 .photo .sale-tag.hit-tag{top:10px;left:8px;bottom:auto;background:#ffdf36;color:#151515;pointer-events:none;z-index:2}
 </style>
+<style id="minina-channel-style">
+#mininaChannel{box-sizing:border-box;margin:18px 0 22px;padding:24px 18px 20px;text-align:center;border:1px solid #e4d7c6;border-radius:16px;background:linear-gradient(145deg,#fffdfa,#f7f0e7);color:#47352d}
+body:not(.v2-home) #mininaChannel{display:none!important}
+#mininaChannel .minina-channel-brand{font-size:10px;font-weight:650;letter-spacing:.2em;color:#71533f}
+#mininaChannel .minina-channel-brand span{font-weight:500;letter-spacing:.12em}
+#mininaChannel .minina-channel-line{height:1px;width:62px;background:#b39158;margin:12px auto 15px}
+#mininaChannel h2{margin:0 0 8px;font-size:23px;line-height:1.2;font-family:inherit;font-weight:650;letter-spacing:-.4px;color:#946d48}
+#mininaChannel p{max-width:320px;margin:0 auto 17px;font-size:13px;line-height:1.6;color:#625248}
+#mininaChannelLink{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;max-width:320px;margin:0 auto;padding:10px 16px;box-sizing:border-box;border-radius:11px;background:#30251c;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+#mininaChannelLink:focus-visible{outline:2px solid #b39158;outline-offset:3px}
+#mininaChannelLink:active{opacity:.85}
+@media(min-width:700px){#mininaChannel{padding:28px 20px}}
+</style>
 </head>
 <body class="v2-home">
 <header class="store-banner-wrap" data-banner-slot="hero">
@@ -916,6 +929,13 @@ fieldset[data-fv-group]{border:1px solid var(--field-error)!important;border-rad
     <div class="week-nav"><button type="button" id="weekPrev" aria-label="Предыдущий аромат">‹</button><button type="button" id="weekNext" aria-label="Следующий аромат">›</button></div>
   </div>
   <div class="catalog" id="weekCards"></div>
+</section>
+<section id="mininaChannel" aria-labelledby="mininaChannelTitle">
+  <div class="minina-channel-brand">PERFUME <span>by MININA</span></div>
+  <div class="minina-channel-line" aria-hidden="true"></div>
+  <h2 id="mininaChannelTitle">Больше, чем аромат</h2>
+  <p>Парфюмерный гардероб, личные рекомендации и вдохновение в нашем Telegram-канале.</p>
+  <a id="mininaChannelLink" href="https://t.me/perfume_by_MININA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg><span>Читать MININA</span></a>
 </section>
 <section id="scentGuide" aria-label="Персональный подбор ароматов" hidden>
   <button type="button" id="guideStart" data-banner-slot="guide" aria-haspopup="dialog" aria-controls="guideDialog">
@@ -3159,6 +3179,7 @@ function v2UpdateCart(){
  v2MeasureBottom();
 }
 function v2Init(){
+ const channelLink=$('mininaChannelLink');channelLink.addEventListener('click',e=>{if(tg?.initData&&typeof tg.openTelegramLink==='function'){try{tg.openTelegramLink(channelLink.href);e.preventDefault()}catch{}}});
  const controls=document.querySelector('.controls'),search=controls.querySelector('.search-wrap'),account=document.querySelector('.pc-account-row');
  const searchRow=document.createElement('div');searchRow.id='v2SearchRow';search.before(searchRow);searchRow.append(search,account);
  document.querySelector('.app').prepend(controls);controls.after($('scentGuide'));
