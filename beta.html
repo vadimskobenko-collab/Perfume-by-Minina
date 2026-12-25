@@ -2586,14 +2586,15 @@ $('ozonPhone').addEventListener('input',()=>{
 
 let checkoutPromo='',promoQuoteTotal=null,promoSeq=0,promoChecking=false,promoSubmitting=false;
 function promoEligible(){
-  return !!setOrder||products.some(p=>(cart[p.id]||0)>0&&!isGiftPackaging(p)&&!onSale(p));
+  return !!setOrder||products.some(p=>(cart[p.id]||0)>0);
 }
 function promoUnit(p){
   const regular=unitPrice(p);
+  if(checkoutPromo==='BLOGER')return 0;
   return checkoutPromo&&!isGiftPackaging(p)&&!onSale(p)?Math.min(regular,100):regular;
 }
 function promoTotal(){
-  return setOrder?(checkoutPromo?3500:setPrice):products.reduce((sum,p)=>sum+(cart[p.id]||0)*promoUnit(p),0);
+  return setOrder?(checkoutPromo==='BLOGER'?0:checkoutPromo?3500:setPrice):products.reduce((sum,p)=>sum+(cart[p.id]||0)*promoUnit(p),0);
 }
 function promoData(){
   const data={set:!!setOrder,method:'pickup',items:setOrder?setOrder.items.map(p=>({id:p.id,qty:10})):products.filter(p=>cart[p.id]>0).map(p=>({id:p.id,qty:cart[p.id]}))};
@@ -2716,7 +2717,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
     if(contact)message+='👤 Покупатель: '+contact+'\n\n';
   }
   if(setOrder){
-    sum=checkoutPromo?3500:setPrice;
+    sum=checkoutPromo==='BLOGER'?0:checkoutPromo?3500:setPrice;
     message+='🎁 Подарочный сет 30 мл (3 × 10 мл)\n'+setOrder.details+'\n';
   }else products.forEach(p=>{
     const qty=cart[p.id]||0;
