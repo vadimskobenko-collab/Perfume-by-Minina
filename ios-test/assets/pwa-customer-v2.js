@@ -105,7 +105,7 @@ function applyInputMask(field,format,minCaret=0){
   if(auth){if(!session)throw Object.assign(Error('Войдите по телефону'),{status:401});headers.Authorization='Bearer '+session}
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch(base+'/api',{method:'POST',headers,body:JSON.stringify({action:publicMode()?publicRoutes[action]:action,shop,...extra}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   const response=await fetch(base+'/api',{method:'POST',headers,body:JSON.stringify({action:publicMode()?(publicRoutes[action]||action):action,shop,...extra}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
    let data;try{data=await response.json()}catch{throw Error('CRM временно недоступна')}
    if(!response.ok){const error=Error(typeof data?.error==='string'?data.error:'Не удалось выполнить запрос');error.status=response.status;throw error}
    if(data?.shop!==shop)throw Error('Ответ другого магазина отклонён');
@@ -361,6 +361,14 @@ function applyInputMask(field,format,minCaret=0){
    else{historyFingerprint='';list.replaceChildren(node('p',error.message||'Не удалось загрузить заказы. Повторим автоматически.','pwa-sub'),actionButton('Повторить',()=>refreshHistory(true)))}
   }finally{historyBusy=false}
  }
+ async function first20Link(){
+  if(shop!=='minina'||!ready()||!checkoutEnabled())throw Object.assign(Error('Войдите в кабинет MININA'),{status:401});
+  return request('first20_ios_link_v1',{},true);
+ }
+ async function first20Quote(data){
+  if(shop!=='minina'||!ready()||!checkoutEnabled())throw Object.assign(Error('Войдите в кабинет MININA'),{status:401});
+  return request('first20_ios_quote_v1',data,true);
+ }
  async function submitOrder(data){
   if(!checkoutEnabled())throw Error('Оформление заказов пока недоступно.');
   if(!ready())throw Object.assign(Error('Войдите и заполните профиль'),{status:401});
@@ -400,5 +408,5 @@ function applyInputMask(field,format,minCaret=0){
  dialog.addEventListener('close',()=>{clearTimeout(timer);afterReady=null;});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open){if(challenge)poll();else refreshHistory()}});
  setInterval(()=>{if(!document.hidden)refreshHistory()},30000);
- return {enabled,ready,standalone,configure,open,openHistory,checkoutEnabled,isPublic:()=>enabled()&&publicMode(),submitOrder,points,savePoint,phone:()=>identity?.verifiedPhone||'',invalidate:()=>clearSession()};
+ return {enabled,ready,standalone,configure,open,openHistory,checkoutEnabled,isPublic:()=>enabled()&&publicMode(),submitOrder,first20Link,first20Quote,points,savePoint,phone:()=>identity?.verifiedPhone||'',invalidate:()=>clearSession()};
 };
