@@ -54,7 +54,16 @@ Deno.serve(async(req)=>{
   }
   const msg=update.message;
   if(msg?.chat?.type==="private"&&id(msg.from?.id)&&msg.chat.id===msg.from.id&&/^\/start(?:@\w+)?(?:\s|$)/.test(msg.text||"")){
-   if(/^\/start(?:@\w+)?\s+first20\s*$/i.test(msg.text)){
+   const iosMatch=(msg.text||"").match(/^\/start(?:@\w+)?\s+f20_([A-Za-z0-9_-]{43})\s*$/);
+   if(iosMatch){
+    const c=await config();
+    if(!await current(msg.from.id,c)){await send(msg.chat.id,"Для FIRST20 нужна действующая подписка на MININA.");return json({ok:true});}
+    const slot=await rest("rpc/minina_first20_issue_v1",{p_user:msg.from.id});
+    if(!slot){await send(msg.chat.id,"FIRST20 недоступен: проверьте участие в первой сотне.");return json({ok:true});}
+    const challengeHash=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(iosMatch[1]))));
+    const linked=await rest("rpc/minina_first20_link_ios_v2",{p_hash:challengeHash,p_user:msg.from.id});
+    await send(msg.chat.id,linked?"Подписка подтверждена. Вернитесь в приложение MININA на iPhone и примените FIRST20.":"Не удалось связать аккаунт. Получите новую ссылку в приложении.");
+   }else if(/^\/start(?:@\w+)?\s+first20\s*$/i.test(msg.text)){
     const c=await config();
     if(!c?.enabled){await send(msg.chat.id,"Акция FIRST20 пока не открыта.");return json({ok:true});}
     if(!await current(msg.from.id,c)){await send(msg.chat.id,"Подпишитесь на канал MININA и снова откройте ссылку получения промокода.");return json({ok:true});}
@@ -82,6 +91,19 @@ Deno.serve(async(req)=>{
   const chat=await tg("getChat",{chat_id:channel});const role=await tg("getChatMember",{chat_id:chat.id,user_id:bot.id});const hook=await tg("getWebhookInfo",{});
   const rows=await rest("minina_first20_members_v1?select=slot,issued_at,used_at&order=slot.asc");
   return json({enabled:c?.enabled===true,botAdmin:["administrator","creator"].includes(role.status),channelId:chat.id,webhookConfigured:!!hook.url,memberUpdates:hook.allowed_updates?.includes("chat_member")===true,registered:rows.length,remaining:100-rows.length,issued:rows.filter((r:any)=>r.issued_at).length,used:rows.filter((r:any)=>r.used_at).length});
+ }
+ if(body.action==="ios_check"&&body.shop==="minina"){
+  if(typeof body.proof!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(body.proof))return json({error:"Invalid proof"},400);
+  const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(body.proof)));
+  const challenge=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
+  const hash=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(challenge))));
+  const rows=await rest("minina_first20_ios_links_v2?challenge_hash=eq."+hash+"&select=telegram_id,linked_at");
+  if(!rows[0])return json({eligible:false,linked:false});
+  const user=rows[0].telegram_id;
+  if(!id(user))return json({eligible:false,linked:false},403);
+  const c=await config();const row=await memberRow(user);
+  if(!row||!row.subscribed||!row.issued_at||row.order_id||!await current(user,c))return json({eligible:false,linked:true},403);
+  return json({eligible:true,linked:true,telegramId:user,linkedAt:rows[0].linked_at,slot:row.slot});
  }
  if(!["check","reserve"].includes(body.action)||body.shop!=="minina")return json({error:"Invalid request"},400);
  const user=await identity(body.init);if(!user)return json({error:"Telegram authorization required"},401);
