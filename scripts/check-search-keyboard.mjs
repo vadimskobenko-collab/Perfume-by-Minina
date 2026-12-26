@@ -6,6 +6,28 @@ import {chromium,devices} from 'playwright';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const html=readFileSync(resolve(root,'index.html'),'utf8');
 const shop=html.match(/const crmShop='(gagarin|minina)'/)[1];
+const pricingFixture=()=>{
+   const old={products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled};
+   try{
+    const a={id:'a',category:'Унисекс',price_per_ml:150,filterMeta:{sale:false}};
+    const b={id:'b',category:'Унисекс',price_per_ml:150,filterMeta:{sale:true}};
+    const p={id:'p',category:'Подарочная упаковка',price_per_ml:1000,filterMeta:{sale:false}};
+    products=[a,b,p];sampleCart={};setOrder=null;cart={a:10,b:10,p:1};checkoutPromo='FIRST20';
+    const mixed=promoTotal(),sale=promoUnit(b),pack=promoUnit(p);
+    cart={a:10};const minimum=promoTotal();
+    cart={a:100};const bulk=promoTotal();
+    cart={a:30};giftEnabled=true;const giftBelow=giftEligible();
+    cart={a:40};const giftAbove=giftEligible();
+    setOrder={items:[a,a,a]};const set=promoTotal();
+    checkoutPromo='BLIZKIE100';const oldSet=promoTotal();setOrder=null;cart={a:10};const oldPromo=promoTotal();
+    return {mixed,sale,pack,minimum,bulk,giftBelow,giftAbove,set,oldSet,oldPromo};
+   }finally{({products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled}=old)}
+};
+// Instrument only the mocked HTML response, inside the storefront's private closure.
+// Never expose customer/cart internals in the published storefront.
+const closureEnd='\nload();\n})();\n</script>';
+const instrumentedHtml=html.replace(closureEnd,'\nwindow.__testMininaPrices='+pricingFixture.toString()+';'+closureEnd);
+assert.notEqual(instrumentedHtml,html,'Storefront closure anchor missing');
 const browser=await chromium.launch({...process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{},headless:true,args:['--no-sandbox']});
 try {
  for(const mode of ['telegram','ios']){
@@ -28,7 +50,7 @@ try {
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({shop:d.shop,orders:true,samplesV1:true,sampleGiftV3:true,orderPhoneRequired:true,pwaCallV1:false,pwaAccountV1:false,pwaCheckoutV1:false})});
   }
   if(url.hostname!=='pwa-test.invalid')return route.fulfill({status:200,body:''});
-  if(url.pathname==='/index.html'||url.pathname==='/')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:html});
+  if(url.pathname==='/index.html'||url.pathname==='/')return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:instrumentedHtml});
   if(url.pathname.endsWith('/supabase-config.js'))return route.fulfill({status:200,contentType:'application/javascript',body:''});
   const path=resolve(root,'.'+url.pathname);
   if(path.startsWith(root+'/')&&existsSync(path)&&path.endsWith('.js'))return route.fulfill({status:200,contentType:'application/javascript',body:readFileSync(path)});
@@ -90,23 +112,7 @@ try {
  assert.equal(await search.evaluate(e=>document.activeElement===e),true);
  await card.waitFor({state:'visible'});
  if(mode==='telegram'&&shop==='minina'){
-  const prices=await page.evaluate(()=>{
-   const old={products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled};
-   try{
-    const a={id:'a',category:'Унисекс',price_per_ml:150,filterMeta:{sale:false}};
-    const b={id:'b',category:'Унисекс',price_per_ml:150,filterMeta:{sale:true}};
-    const p={id:'p',category:'Подарочная упаковка',price_per_ml:1000,filterMeta:{sale:false}};
-    products=[a,b,p];sampleCart={};setOrder=null;cart={a:10,b:10,p:1};checkoutPromo='FIRST20';
-    const mixed=promoTotal(),sale=promoUnit(b),pack=promoUnit(p);
-    cart={a:10};const minimum=promoTotal();
-    cart={a:100};const bulk=promoTotal();
-    cart={a:30};giftEnabled=true;const giftBelow=giftEligible();
-    cart={a:40};const giftAbove=giftEligible();
-    setOrder={items:[a,a,a]};const set=promoTotal();
-    checkoutPromo='BLIZKIE100';const oldSet=promoTotal();setOrder=null;cart={a:10};const oldPromo=promoTotal();
-    return {mixed,sale,pack,minimum,bulk,giftBelow,giftAbove,set,oldSet,oldPromo};
-   }finally{({products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled}=old)}
-  });
+  const prices=await page.evaluate(()=>window.__testMininaPrices());
   assert.deepEqual(prices,{mixed:3200,sale:100,pack:1000,minimum:1200,bulk:10000,giftBelow:false,giftAbove:true,set:3920,oldSet:3500,oldPromo:1000});
   console.log('MININA FIRST20 pricing, SALE, packaging, bulk, gifts, sets and legacy promo passed');
  }
