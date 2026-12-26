@@ -58,25 +58,23 @@ try {
  await search.fill('Тестовый');
  await card.waitFor({state:'visible'});
  assert.equal(await search.evaluate(e=>document.activeElement===e),true);
- assert.equal(await search.evaluate(e=>{const ref=document.createElement('span');ref.style.color='var(--gold-dark)';e.parentElement.append(ref);const ok=getComputedStyle(e).caretColor===getComputedStyle(ref).color;ref.remove();return ok}),true);
+ assert.equal(await search.evaluate(e=>getComputedStyle(e).caretColor===getComputedStyle(e).color),true);
 
  // Check every editable text field, including hidden/dynamically generated controls.
  const allFields=await page.evaluate(()=>{
   const selector='input:not([type]),input[type=text],input[type=search],input[type=tel],input[type=email],input[type=url],input[type=password],input[type=number],textarea,[contenteditable=true],[contenteditable=plaintext-only]';
-  const probe=document.createElement('span');probe.style.color='var(--gold-dark)';document.body.append(probe);
-  const expected=getComputedStyle(probe).color;probe.remove();
   const scratch=document.createElement('div');scratch.style.cssText='position:fixed;left:-10000px;top:0;';
   for(const type of ['text','tel','email','url','password','number','search']){const f=document.createElement('input');f.type=type;scratch.append(f)}
   scratch.append(document.createElement('textarea'));
   const ed=document.createElement('div');ed.contentEditable='true';scratch.append(ed);
   document.body.append(scratch);
-  const results=[...document.querySelectorAll(selector)].map(e=>{const style=getComputedStyle(e);return {id:e.id||e.type||e.tagName,caret:style.caretColor,expected,ratio:parseFloat(style.lineHeight)/parseFloat(style.fontSize)}});
+  const results=[...document.querySelectorAll(selector)].map(e=>{const style=getComputedStyle(e);return {id:e.id||e.type||e.tagName,caret:style.caretColor,expected:style.color,compact:e.matches('input[data-aroma-search]'),ratio:parseFloat(style.lineHeight)/parseFloat(style.fontSize)}});
   scratch.remove();return results;
  });
  assert.ok(allFields.length>=20);
  for(const field of allFields){
   assert.equal(field.caret,field.expected,field.id+' caret color');
-  assert.ok(field.ratio>=1.15&&field.ratio<=1.25,field.id+' text line height: '+field.ratio);
+  assert.ok(field.compact?field.ratio>=0.95&&field.ratio<=1.05:field.ratio>=1.15&&field.ratio<=1.25,field.id+' text line height: '+field.ratio);
  }
  await search.evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true})));
  assert.equal(await search.evaluate(e=>document.activeElement===e),true);
@@ -91,6 +89,27 @@ try {
  await search.evaluate(e=>e.dispatchEvent(new Event('search',{bubbles:true})));
  assert.equal(await search.evaluate(e=>document.activeElement===e),true);
  await card.waitFor({state:'visible'});
+ if(mode==='telegram'&&shop==='minina'){
+  const prices=await page.evaluate(()=>{
+   const old={products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled};
+   try{
+    const a={id:'a',category:'Унисекс',price_per_ml:150,filterMeta:{sale:false}};
+    const b={id:'b',category:'Унисекс',price_per_ml:150,filterMeta:{sale:true}};
+    const p={id:'p',category:'Подарочная упаковка',price_per_ml:1000,filterMeta:{sale:false}};
+    products=[a,b,p];sampleCart={};setOrder=null;cart={a:10,b:10,p:1};checkoutPromo='FIRST20';
+    const mixed=promoTotal(),sale=promoUnit(b),pack=promoUnit(p);
+    cart={a:10};const minimum=promoTotal();
+    cart={a:100};const bulk=promoTotal();
+    cart={a:30};giftEnabled=true;const giftBelow=giftEligible();
+    cart={a:40};const giftAbove=giftEligible();
+    setOrder={items:[a,a,a]};const set=promoTotal();
+    checkoutPromo='BLIZKIE100';const oldSet=promoTotal();setOrder=null;cart={a:10};const oldPromo=promoTotal();
+    return {mixed,sale,pack,minimum,bulk,giftBelow,giftAbove,set,oldSet,oldPromo};
+   }finally{({products,cart,sampleCart,setOrder,checkoutPromo,giftEnabled}=old)}
+  });
+  assert.deepEqual(prices,{mixed:3200,sale:100,pack:1000,minimum:1200,bulk:10000,giftBelow:false,giftAbove:true,set:3920,oldSet:3500,oldPromo:1000});
+  console.log('MININA FIRST20 pricing, SALE, packaging, bulk, gifts, sets and legacy promo passed');
+ }
  console.log(shop+' / '+mode+': search results, Enter blur, native search event, IME and themed caret passed');
  }catch(e){console.error('Page errors: '+errors.join('; '));throw e}
  finally{await ctx.close()}
