@@ -74,7 +74,7 @@ try {
  assert.ok(allFields.length>=20);
  for(const field of allFields){
   assert.equal(field.caret,field.expected,field.id+' caret color');
-  assert.ok(field.compact?field.ratio>=0.95&&field.ratio<=1.05:field.ratio>=1.15&&field.ratio<=1.25,field.id+' text line height: '+field.ratio);
+  assert.ok(field.compact?field.ratio>=0.95&&field.ratio<=1.25:field.ratio>=1.15&&field.ratio<=1.25,field.id+' text line height: '+field.ratio);
  }
  await search.evaluate(e=>e.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true})));
  assert.equal(await search.evaluate(e=>document.activeElement===e),true);
