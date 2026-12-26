@@ -65,6 +65,16 @@ Deno.serve(async(req)=>{
   return json({ok:true});
  }
  const body=await req.json();
+ if(body.action==="integration_health"){
+  if(!await admin(req))return json({error:"Forbidden"},403);
+  const bot=await tg("getMe",{});if(bot.username?.toLowerCase()!=="by_minina_bot")return json({botVerified:false},409);
+  const chat=await tg("getChat",{chat_id:channel});if(chat.type!=="channel"||chat.username?.toLowerCase()!=="perfume_by_minina")return json({botVerified:true,channelVerified:false},409);
+  const role=await tg("getChatMember",{chat_id:chat.id,user_id:bot.id});
+  const hook=await tg("getWebhookInfo",{});
+  const c=await config();
+  const expected=env().url+"/functions/v1/minina-start";
+  return json({botVerified:true,channelVerified:true,botAdmin:["administrator","creator"].includes(role.status),webhookExpected:hook.url===expected,webhookHost:hook.url?new URL(hook.url).hostname:null,knownStartPath:hook.url?["/functions/v1/minina-start","/functions/v1/minina-start/"].includes(new URL(hook.url).pathname):false,knownFirst20Path:hook.url?["/functions/v1/minina-first20","/functions/v1/minina-first20/"].includes(new URL(hook.url).pathname):false,memberUpdates:hook.allowed_updates?.includes("chat_member")===true,campaignEnabled:c?.enabled===true,crmSecretConfigured:!!Deno.env.get("FIRST20_CRM_SECRET")});
+ }
  if(body.action==="admin_status"){
   if(!await admin(req))return json({error:"Forbidden"},403);
   const c=await config();const bot=await tg("getMe",{});if(bot.username?.toLowerCase()!=="by_minina_bot")return json({error:"Wrong bot"},409);
