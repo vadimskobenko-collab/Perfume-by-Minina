@@ -88,7 +88,7 @@ Deno.serve(async(req)=>{
  const c=await config();if(!await current(user,c))return json({eligible:false},403);
  const row=await memberRow(user);
  if(!row||!row.subscribed||!row.issued_at)return json({eligible:false},403);
- if(body.action==="check")return json({eligible:!row.order_id,slot:row.slot});
+ if(body.action==="check")return json({eligible:!row.order_id,slot:row.slot,telegramId:user});
  if(!uuid(body.orderId))return json({error:"Invalid order"},400);
  // Reserve only from authenticated CRM, not a browser. Secret configured on both servers before launch.
  const secret=Deno.env.get("FIRST20_CRM_SECRET")||"";
