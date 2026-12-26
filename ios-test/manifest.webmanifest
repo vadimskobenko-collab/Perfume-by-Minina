@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "MININA · Тест",
-  "short_name": "MININA Test",
+  "name": "MININA",
+  "short_name": "MININA",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
