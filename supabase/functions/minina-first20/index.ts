@@ -59,7 +59,7 @@ async function offer(chat:number,verify:boolean){
  const remaining=await places();
  if(!row&&remaining===0){await botMessage(chat,"Все 100 мест в акции FIRST20 заняты. Будем рады видеть вас в MININA! 🤍",[[shopButton]]);return;}
  if(!verify){
-  await botMessage(chat,"🤍 Особая привилегия MININA\n\nСкидка 20% на первый заказ от 1 500 ₽ для первых 100 новых подписчиков.\n\nСвободно мест: "+remaining+" из 100.\n\n1. Подпишитесь на канал.\n2. Вернитесь сюда и нажмите «Проверить подписку и получить скидку».\n\nС другими скидками не суммируется.",[[subscribeButton],[checkButton],[shopButton]]);
+  await botMessage(chat,"🤍 Рада сообщить вам о запуске нашей первой акции!\n\n🏷️ Дарю скидку 20% на первый заказ от 1 500 ₽ первым 100 новым подписчикам Telegram-канала Perfume by MININA.\n\n✨ Как получить промокод?\n\n1. Подпишитесь на наш канал.\n2. Вернитесь сюда и нажмите «Проверить подписку и получить скидку».\n\n🎁 Свободных мест: "+remaining+" из 100.\n\nСкидка действует при активной подписке и не суммируется с другими скидками.",[[subscribeButton],[checkButton],[shopButton]]);
   return;
  }
  if(!await current(chat,c)){await botMessage(chat,"Пока не вижу вашу подписку. Подпишитесь на канал MININA, вернитесь сюда и повторите проверку.",[[subscribeButton],[checkButton]]);return;}
