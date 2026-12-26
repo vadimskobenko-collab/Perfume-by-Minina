@@ -1,4 +1,4 @@
-// MININA bot webhook and FIRST20 staging endpoint.
+// MININA bot webhook and FIRST20 Telegram campaign.
 const channel="@perfume_by_MININA";
 const shopUrl="https://vadimskobenko-collab.github.io/Perfume-by-Minina/";
 const enc=new TextEncoder();
@@ -35,6 +35,42 @@ async function identity(init:unknown){
 }
 async function memberRow(user:number){const r=await rest("minina_first20_members_v1?telegram_id=eq."+user+"&select=slot,subscribed,issued_at,order_id,used_at");return r[0];}
 async function send(chat:number,text:string){await tg("sendMessage",{chat_id:chat,text,reply_markup:{inline_keyboard:[[{text:"Открыть каталог",web_app:{url:shopUrl}}],[{text:"Канал MININA",url:"https://t.me/perfume_by_MININA"}]]}});}
+const shopButton={text:"Перейти в магазин",web_app:{url:shopUrl}};
+const subscribeButton={text:"Подписаться на канал",url:"https://t.me/perfume_by_MININA"};
+const checkButton={text:"Проверить подписку и получить скидку",callback_data:"first20_check"};
+async function botMessage(chat:number,text:string,buttons:any[][]){
+ await tg("sendMessage",{chat_id:chat,text,reply_markup:{inline_keyboard:buttons}});
+}
+async function places(){
+ const rows=await rest("minina_first20_members_v1?select=slot&order=slot.desc&limit=1");
+ return Math.max(0,100-(rows[0]?.slot||0));
+}
+async function welcome(chat:number){
+ let offer=false;
+ try{const c=await config();offer=c?.enabled===true&&await places()>0;}catch{}
+ const buttons:any[][]=[[shopButton]];
+ if(offer)buttons.push([{text:"Получить скидку 20%",callback_data:"first20_open"}]);
+ await botMessage(chat,"🤍 Добро пожаловать в BY MININA!\n\nОткройте мир изысканной парфюмерии.",buttons);
+}
+async function offer(chat:number,verify:boolean){
+ const c=await config();
+ if(!c?.enabled){await botMessage(chat,"Акция FIRST20 пока не открыта.",[[shopButton],[subscribeButton]]);return;}
+ const row=await memberRow(chat);
+ const remaining=await places();
+ if(!row&&remaining===0){await botMessage(chat,"Все 100 мест в акции FIRST20 заняты. Будем рады видеть вас в MININA! 🤍",[[shopButton]]);return;}
+ if(!verify){
+  await botMessage(chat,"🤍 Особая привилегия MININA\n\nСкидка 20% на первый заказ от 1 500 ₽ для первых 100 новых подписчиков.\n\nСвободно мест: "+remaining+" из 100.\n\n1. Подпишитесь на канал.\n2. Вернитесь сюда и нажмите «Проверить подписку и получить скидку».\n\nС другими скидками не суммируется.",[[subscribeButton],[checkButton],[shopButton]]);
+  return;
+ }
+ if(!await current(chat,c)){await botMessage(chat,"Пока не вижу вашу подписку. Подпишитесь на канал MININA, вернитесь сюда и повторите проверку.",[[subscribeButton],[checkButton]]);return;}
+ if(!row){
+  await botMessage(chat,"Акция предназначена для первых 100 новых подписчиков после её запуска. Если вы только что подписались, нажмите кнопку проверки ещё раз.",[[checkButton],[shopButton]]);return;
+ }
+ if(row.order_id||row.used_at){await botMessage(chat,"Ваш промокод уже использован.",[[shopButton]]);return;}
+ const slot=await rest("rpc/minina_first20_issue_v1",{p_user:chat});
+ if(!slot){await botMessage(chat,"Не удалось подтвердить участие. Проверьте подписку и повторите попытку.",[[subscribeButton],[checkButton],[shopButton]]);return;}
+ await botMessage(chat,"🤍 Вы в числе первых 100!\n\nВаше место: № "+slot+" из 100.\n\nFIRST20 — скидка 20% на первый заказ от 1 500 ₽.\n\nСкопируйте промокод, откройте магазин и введите его при оформлении заказа. Скидка действует один раз при активной подписке и не суммируется с другими скидками.",[[{text:"Скопировать промокод",copy_text:{text:"FIRST20"}}],[shopButton]]);
+}
 async function admin(req:Request){
  const a=req.headers.get("authorization")||"";if(!a.startsWith("Bearer "))return false;
  const r=await fetch(env().url+"/auth/v1/user",{headers:{Authorization:a,apikey:Deno.env.get("SUPABASE_ANON_KEY")||""},signal:AbortSignal.timeout(8000)});if(!r.ok)return false;
@@ -52,6 +88,12 @@ Deno.serve(async(req)=>{
     await rest("rpc/minina_first20_event_v1",{p_channel:event.chat.id,p_user:event.new_chat_member.user.id,p_event:update.update_id,p_at:new Date(event.date*1000).toISOString(),p_was_member:isMember(event.old_chat_member),p_is_member:isMember(event.new_chat_member)});
    }
   }
+  const cb=update.callback_query;
+  if(cb&&["first20_open","first20_check"].includes(cb.data)&&cb.message?.chat?.type==="private"&&id(cb.from?.id)&&!cb.from.is_bot&&cb.message.chat.id===cb.from.id){
+   await tg("answerCallbackQuery",{callback_query_id:cb.id}).catch(()=>{});
+   await offer(cb.from.id,cb.data==="first20_check");
+   return json({ok:true});
+  }
   const msg=update.message;
   if(msg?.chat?.type==="private"&&id(msg.from?.id)&&msg.chat.id===msg.from.id&&/^\/start(?:@\w+)?(?:\s|$)/.test(msg.text||"")){
    const iosMatch=(msg.text||"").match(/^\/start(?:@\w+)?\s+f20_([A-Za-z0-9_-]{43})\s*$/);
@@ -64,12 +106,8 @@ Deno.serve(async(req)=>{
     const linked=await rest("rpc/minina_first20_link_ios_v2",{p_hash:challengeHash,p_user:msg.from.id});
     await send(msg.chat.id,linked?"Подписка подтверждена. Вернитесь в приложение MININA на iPhone и примените FIRST20.":"Не удалось связать аккаунт. Получите новую ссылку в приложении.");
    }else if(/^\/start(?:@\w+)?\s+first20\s*$/i.test(msg.text)){
-    const c=await config();
-    if(!c?.enabled){await send(msg.chat.id,"Акция FIRST20 пока не открыта.");return json({ok:true});}
-    if(!await current(msg.from.id,c)){await send(msg.chat.id,"Подпишитесь на канал MININA и снова откройте ссылку получения промокода.");return json({ok:true});}
-    const slot=await rest("rpc/minina_first20_issue_v1",{p_user:msg.from.id});
-    await send(msg.chat.id,slot?"🤍 Ваша привилегия MININA\nМесто "+slot+" из 100.\nПромокод FIRST20 — скидка 20% на первый заказ от 1 500 ₽. Действует при подписке на канал. С другими скидками не суммируется.":"Вы не входите в первые 100 новых подписчиков или уже воспользовались предложением.");
-   }else await send(msg.chat.id,"🤍 Добро пожаловать в BY MININA!\n\nОткройте мир изысканной парфюмерии.");
+    await offer(msg.chat.id,false);
+   }else await welcome(msg.chat.id);
   }
   return json({ok:true});
  }
@@ -83,7 +121,7 @@ Deno.serve(async(req)=>{
   const hook=await tg("getWebhookInfo",{});
   const c=await config();
   const expected=env().url+"/functions/v1/minina-first20";
-  return json({botVerified:true,channelVerified:true,botAdmin:["administrator","creator"].includes(role.status),webhookExpected:hook.url===expected,webhookHost:hook.url?new URL(hook.url).hostname:null,knownStartPath:hook.url?["/functions/v1/minina-start","/functions/v1/minina-start/"].includes(new URL(hook.url).pathname):false,knownFirst20Path:hook.url?["/functions/v1/minina-first20","/functions/v1/minina-first20/"].includes(new URL(hook.url).pathname):false,memberUpdates:hook.allowed_updates?.includes("chat_member")===true,campaignEnabled:c?.enabled===true,crmSecretConfigured:!!Deno.env.get("FIRST20_CRM_SECRET")});
+  return json({botVerified:true,channelVerified:true,botAdmin:["administrator","creator"].includes(role.status),webhookExpected:hook.url===expected,webhookHost:hook.url?new URL(hook.url).hostname:null,knownStartPath:hook.url?["/functions/v1/minina-start","/functions/v1/minina-start/"].includes(new URL(hook.url).pathname):false,knownFirst20Path:hook.url?["/functions/v1/minina-first20","/functions/v1/minina-first20/"].includes(new URL(hook.url).pathname):false,memberUpdates:hook.allowed_updates?.includes("chat_member")===true,callbackUpdates:hook.allowed_updates?.includes("callback_query")===true,campaignEnabled:c?.enabled===true,crmSecretConfigured:!!Deno.env.get("FIRST20_CRM_SECRET")});
  }
  if(body.action==="admin_status"){
   if(!await admin(req))return json({error:"Forbidden"},403);
