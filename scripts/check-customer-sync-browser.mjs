@@ -51,6 +51,7 @@ async function setup(isTg){
    if(d.action==='pwa_call_status_v1'){assert.equal(d.challenge,'q'.repeat(43));return send(callVerified?{status:'verified',session_token:'t'.repeat(43)}:{status:'pending'})}
    if(d.action==='inbox'||d.action==='inbox_read')return send({items:[],ok:true});
    if(d.action==='pwa_identity_v1'){assert.equal(route.request().headers().authorization,'Bearer '+(isTg?'t':'s').repeat(43));return send({verifiedPhone:phone,profile,accountId})}
+   if(d.action==='pwa_profile_v1'){assert.equal(isTg,true);assert.equal(callVerified,true);assert.equal(route.request().headers().authorization,'Bearer '+'t'.repeat(43));assert.equal(profile,null);profile=d.profile;return send({verifiedPhone:phone,profile,accountId})}
    if(d.action==='pwa_history_v1')return send({orders:[]});
    if(d.action==='pwa_logout_v1')return send({ok:true});
    if(d.action.startsWith('customer_sync_')){
@@ -130,6 +131,31 @@ try{
  await pwa.locator('#catalog .favorite-toggle[aria-pressed="false"]').waitFor({state:'visible'});
  assert.equal(issued,1,'linked account must not request another challenge');
  assert.equal(accepted,1);assert.equal(callStarted,1);
+ // A fresh customer fills the profile just once during normal Telegram login.
+ // Close prior mock clients before resetting this in-memory fixture.
+ await tg.context().close();await pwa.context().close();
+ linked=false;state={};issued=0;accepted=0;callStarted=0;callVerified=false;tgActive=false;profile=null;
+ const fresh=await setup(true);
+ await fresh.locator('#v2Nav [data-v2-tab="profile"]').click();
+ await fresh.locator('#pcWelcomeConnect').waitFor({state:'visible'});
+ await fresh.locator('#pcWelcomeConnect').click();
+ await fresh.locator('#pcLoginNumber').fill(phone);
+ await fresh.locator('#pcLoginConsent').check();
+ await fresh.locator('#pcLoginStart').click();
+ await fresh.locator('#pcLoginDial').waitFor({state:'visible'});
+ assert.equal(issued,0);callVerified=true;
+ await fresh.locator('#pcLoginProfile').waitFor({state:'visible',timeout:30000});
+ await fresh.locator('#pcLoginFirst').fill('Новый');await fresh.locator('#pcLoginLast').fill('Клиент');
+ await fresh.locator('#pcLoginBirth').fill('01011990');
+ await fresh.locator('#pcLoginProfile button[type=submit]').click();
+ await fresh.locator('#pcDialog').waitFor({state:'visible',timeout:30000});
+ assert.equal(accepted,1);assert.equal(callStarted,1);assert.equal(profile.birthDate,'1990-01-01');
+ await fresh.context().close();
+ const samePhone=await setup(false);
+ await samePhone.locator('#v2Nav [data-v2-tab="profile"]').click();
+ await samePhone.locator('#pwaCustomerAccountPanel').waitFor({state:'visible'});
+ assert.equal(await samePhone.locator('#pwaCustomerProfilePanel').isVisible(),false);
+ assert.equal(issued,1);assert.equal(callStarted,1);
  assert.deepEqual(errors,[]);
  console.log(shop+': unified verified-phone login without handoff, automatic favorite/cart/PVZ sync and isolated guest state (mock CRM)');
 }finally{await browser.close();await new Promise(r=>server.close(r))}
