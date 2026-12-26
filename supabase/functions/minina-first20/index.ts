@@ -1,4 +1,4 @@
-// FIRST20 staging endpoint. Existing bot webhook remains untouched until launch.
+// MININA bot webhook and FIRST20 staging endpoint.
 const channel="@perfume_by_MININA";
 const shopUrl="https://vadimskobenko-collab.github.io/Perfume-by-Minina/";
 const enc=new TextEncoder();
@@ -65,6 +65,7 @@ Deno.serve(async(req)=>{
   return json({ok:true});
  }
  const body=await req.json();
+
  if(body.action==="integration_health"){
   if(!await admin(req))return json({error:"Forbidden"},403);
   const bot=await tg("getMe",{});if(bot.username?.toLowerCase()!=="by_minina_bot")return json({botVerified:false},409);
@@ -72,7 +73,7 @@ Deno.serve(async(req)=>{
   const role=await tg("getChatMember",{chat_id:chat.id,user_id:bot.id});
   const hook=await tg("getWebhookInfo",{});
   const c=await config();
-  const expected=env().url+"/functions/v1/minina-start";
+  const expected=env().url+"/functions/v1/minina-first20";
   return json({botVerified:true,channelVerified:true,botAdmin:["administrator","creator"].includes(role.status),webhookExpected:hook.url===expected,webhookHost:hook.url?new URL(hook.url).hostname:null,knownStartPath:hook.url?["/functions/v1/minina-start","/functions/v1/minina-start/"].includes(new URL(hook.url).pathname):false,knownFirst20Path:hook.url?["/functions/v1/minina-first20","/functions/v1/minina-first20/"].includes(new URL(hook.url).pathname):false,memberUpdates:hook.allowed_updates?.includes("chat_member")===true,campaignEnabled:c?.enabled===true,crmSecretConfigured:!!Deno.env.get("FIRST20_CRM_SECRET")});
  }
  if(body.action==="admin_status"){
