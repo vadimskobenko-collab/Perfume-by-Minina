@@ -1,0 +1,50 @@
+name: FIRST20 public preview check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/first20-preview-check.yml'
+      - 'first20*.html'
+      - 'assets/first20-share-preview.jpg'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public pages and images as TelegramBot
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, struct
+          from html.parser import HTMLParser
+          class Meta(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.meta={}; self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='meta': self.meta[a.get('property',a.get('name',''))]=a.get('content','')
+                  if tag=='a': self.links.append(a.get('href',''))
+          base='https://vadimskobenko-collab.github.io/Perfume-by-Minina/'
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'TelegramBot (like TwitterBot)','Accept':'*/*'})
+              with urllib.request.urlopen(req,timeout=20) as r:
+                  data=r.read()
+                  print(r.status,r.headers.get('Content-Type'),len(data),r.geturl(),flush=True)
+                  return data,r.headers.get('Content-Type','')
+          for path in ['ios-test/install-share.html','first20-share.html']:
+              print('PAGE',path,flush=True)
+              raw,typ=fetch(base+path)
+              assert 'text/html' in typ
+              m=Meta();m.feed(raw.decode('utf-8'))
+              for key in ['og:type','og:site_name','og:title','og:description','og:url','og:image','og:image:width','og:image:height','twitter:card']:
+                  print(key,m.meta.get(key),flush=True)
+              assert m.meta.get('og:image')
+              data,typ=fetch(m.meta['og:image'])
+              assert 'image/jpeg' in typ and data.startswith(b'\xff\xd8') and data.endswith(b'\xff\xd9')
+              if path=='first20-share.html':
+                  assert 'https://t.me/by_Minina_bot?start=first20' in m.links
+                  assert m.meta['og:title']=='−20% для первых 100 подписчиков'
+          print('Public preview HTML, JPEG and bot URL verified',flush=True)
+          PY
