@@ -1170,9 +1170,10 @@ body:not(.v2-home) #iosInstallEntry{display:none!important}
         <label class="delivery-option">
           <input type="radio" name="deliveryMethod" value="pickup" required>
           <span class="delivery-option-icon">⌂</span>
-          <span class="delivery-option-copy"><strong>Самовывоз</strong><small>Место и время выдачи согласуем отдельно</small></span>
+          <span class="delivery-option-copy"><strong>Самовывоз</strong><small>Получение заказа лично</small></span>
           <span class="delivery-option-check"></span>
         </label>
+        <div class="pickup-note" id="pickupNote" hidden style="margin:6px 0 8px;padding:12px 14px;font-size:12px"><strong style="display:block;color:var(--ink);font-size:12px;margin-bottom:4px">Адрес самовывоза</strong><span style="display:block;color:var(--ink);font-size:13px;line-height:1.5">г. Краснодар, ул. Ивана Беличенко,<br>д. 92, корпус 1</span><span style="display:block;margin-top:6px">Время выдачи согласуем после оформления заказа.</span></div>
         <label class="delivery-option">
           <input type="radio" name="deliveryMethod" value="ozon">
           <span class="delivery-option-icon">O</span>
@@ -1198,7 +1199,6 @@ body:not(.v2-home) #iosInstallEntry{display:none!important}
       <label class="checkout-field">Комментарий к заказу
         <textarea id="orderComment" name="orderComment" rows="3" maxlength="500" placeholder="Напишите пожелания или важные детали заказа"></textarea>
       </label>
-      <div class="pickup-note" id="pickupNote">После оформления мы согласуем с вами детали самовывоза.</div>
       <section id="promoSection" hidden>
         <label class="checkout-label" for="promoCode">Промокод</label>
         <div class="promo-row"><input id="promoCode" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Введите промокод"><button id="promoApply" type="button">Применить</button><button id="promoRemove" type="button" hidden>Убрать</button></div>
@@ -3584,7 +3584,8 @@ $('checkoutForm').addEventListener('submit',async e=>{
   if(checkoutPromo)message+='Промокод: '+checkoutPromo+'\n';
   message+='Итого к оплате: '+sum.toLocaleString('ru-RU')+' ₽\n\n';
   if(method==='pickup'){
-    message+='🏬 Способ получения: Самовывоз из магазина\n';
+    message+='Способ получения: Самовывоз\n';
+    message+='📍 Адрес самовывоза: г. Краснодар, ул. Ивана Беличенко, д. 92, корпус 1\n';
   }else{
     message+='📦 Способ получения: Доставка в ПВЗ Ozon\n';
     message+='🏙 Город: '+city+'\n';
