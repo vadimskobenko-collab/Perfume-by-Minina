@@ -22,7 +22,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),headless:true,args:['--no-sandbox']});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3,serviceWorkers:'block'});
  const page=await context.newPage(),errors=[],chatLinks=[];
@@ -57,7 +57,7 @@ try{
   return route.abort();
  });
  await page.goto(origin+'/ios-test/',{waitUntil:'domcontentloaded'});
- await page.locator('#pwaReleaseBanner').filter({hasText:'Восстанавливаем соединение с магазином'}).waitFor({state:'visible'});
+ // The transient error may resolve before DOMContentLoaded. Assert recovery and retry count below.
  await page.locator('#pwaReleaseBanner').filter({hasText:'Закрытое тестирование · Заказы поступают в магазин'}).waitFor({state:'visible',timeout:15000});
  assert.ok(requests.filter(x=>x.action==='config').length>=2,'automatic CRM reconnect after initial 503');
  await page.locator('#v2Nav [data-v2-tab="profile"]').click();await page.locator('#pwaCustomerStart').waitFor({state:'visible'});
@@ -146,7 +146,12 @@ try{
  await page.locator('#catalog .add-btn').click();
  await page.locator('#v2Nav [data-v2-tab="cart"]').click();
  await page.locator('#checkoutBasketRows [data-basket-action=remove]').click();
- await page.locator('#checkoutOverlay').waitFor({state:'hidden'});
+ await page.locator('#checkoutOverlay.open.empty-cart').waitFor({state:'visible'});
+ assert.equal(await page.locator('#emptyCartTitle').textContent(),'Ваша корзина пуста');
+ assert.equal(await page.locator('#checkoutForm').isVisible(),false);
  assert.equal(await page.locator('#v2NavCartCount').isVisible(),false);
+ await page.locator('#emptyCartCatalog').click();
+ await page.locator('#checkoutOverlay').waitFor({state:'hidden'});
+ assert.equal(await page.locator('#v2Nav [data-v2-tab=catalog]').getAttribute('aria-current'),'page');
  assert.deepEqual(errors,[]);console.log(shop+': phone, date, profile, saved pickup point, bilingual filters, promo, authenticated checkout, automatic Telegram draft, idempotency, cancellation and session restoration passed (mock CRM; zero live calls/orders)');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
